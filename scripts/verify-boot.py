@@ -158,7 +158,9 @@ def main():
             if "QMP" not in message(proc):
                 raise RuntimeError("QMP indisponível")
             qmp(proc, "qmp_capabilities")
-            menu = welcome = False
+            menu = False
+            next_welcome = 0
+            frames = 0
             while True:
                 if proc.poll() is not None:
                     raise RuntimeError(f"QEMU encerrou cedo. Consulte {out}/qemu.log")
@@ -166,10 +168,12 @@ def main():
                 if not menu and "Welcome to Creeper OS" in text:
                     screenshot(proc, out, "boot-menu")
                     menu = True
-                if not welcome and "WELCOME_VISIBLE" in text:
-                    time.sleep(2)
-                    screenshot(proc, out, "welcome")
-                    welcome = True
+                # O mapeamento X11 e a primeira pintura do GTK podem atrasar em TCG.
+                if ("WELCOME_VISIBLE" in text and "XFCE_READY" not in text
+                        and frames < 12 and time.monotonic() >= next_welcome):
+                    frames += 1
+                    screenshot(proc, out, f"login-{frames:02d}")
+                    next_welcome = time.monotonic() + 3
                 if "CREEPER_END status=" in text or time.monotonic() > deadline:
                     break
                 if time.monotonic() >= next_preview:
@@ -177,6 +181,10 @@ def main():
                     next_preview = time.monotonic()+20
                 time.sleep(2)
             screenshot(proc, out, "desktop")
+            if frames:
+                # Selecionar uma candidata à inspeção. A aprovação visual é manual.
+                candidate = max(out.glob("login-*.png"), key=lambda path: path.stat().st_size)
+                shutil.copyfile(candidate, out/"welcome.png")
             peak = verify(text, args.firmware, args.milestone)
             if args.devices and args.milestone == "M1":
                 session = text.split("SESSION_CHECK M1")[-1]

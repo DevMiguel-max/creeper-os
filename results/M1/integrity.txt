@@ -1,0 +1,4 @@
+BIOS OK
+UEFI OK
+398 pacotes, todos os componentes diretos presentes
+EROFS SHA-512 OK fc198c1e99560a55ba3b8345759e617a8c429402e6a2052b1018cbb7632205c3c6e7bfdc8fe8bad9470ace66b8d2547f13b674aa5712ad617a98b7c762f4f67b

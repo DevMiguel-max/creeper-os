@@ -2,7 +2,7 @@
 
 **Apenas para VMs descartáveis.** O live M0 medido está em outro perfil. Nenhum script deste diretório está na ISO M0. As interfaces deste protótipo são executáveis, mas os testes realizados aqui são de lógica, arquivos de configuração e simulação local. Não há uma ISO LAB homologada, instalação física testada ou medição desta variante.
 
-## M1 · Montar o perfil de laboratório
+## Após o M1 · Montar o perfil de laboratório
 
 Partir do ambiente Arch descrito em [Operação](../docs/OPERACAO.md). Para conferir a árvore sem chaves nem pacotes adicionais, executar na raiz do projeto.
 
@@ -11,7 +11,7 @@ python3 -B -m unittest discover -s tests -v
 ./development/prepare-profile --layout-only
 ```
 
-O gerador duplica o perfil M0 em um novo `out/profile-lab-*`. Adiciona a lista `profiles/live.packages`, perfis nativos de archinstall, front-ends, uma autorização sudo exclusiva do live e ativação de NetworkManager. Montar uma ISO de instalação exige o conjunto de pacotes descrito abaixo. A opção de inspeção produz uma árvore sem esses pacotes. O instalador recusa essa árvore antes da operação de disco.
+O LAB de instalação é um protótipo separado do [live M1](../docs/M1.md). O gerador duplica o perfil mínimo em um novo `out/profile-lab-*`. Adiciona a lista `profiles/live.packages`, perfis nativos de archinstall, front-ends, uma autorização sudo exclusiva do live e ativação de NetworkManager. Montar uma ISO de instalação exige o conjunto de pacotes descrito abaixo. A opção de inspeção produz uma árvore sem esses pacotes. O instalador recusa essa árvore antes da operação de disco.
 
 ### Pacotes externos
 
@@ -30,8 +30,8 @@ dest=$(mktemp -d "$PWD/out/iso-lab-XXXXXXXX")
 sudo mkarchiso -v -w "$work" -o "$dest" "$profile"
 (cd "$dest" && sha256sum ./*.iso >SHA256SUMS)
 ./scripts/check-iso.py "$dest"/*.iso
-./scripts/verify-boot.py "$dest"/*.iso BIOS results/lab-m1/bios --milestone M1 --keyboard
-./scripts/verify-boot.py "$dest"/*.iso UEFI results/lab-m1/uefi --milestone M1
+./scripts/verify-boot.py "$dest"/*.iso BIOS results/lab-m2/bios --milestone M2 --keyboard
+./scripts/verify-boot.py "$dest"/*.iso UEFI results/lab-m2/uefi --milestone M2
 ```
 
 O verificador de conteúdo confere os componentes diretos do M0. Conferir também a presença dos pacotes adicionais no manifesto. O instalador verifica nomes e assinaturas via gpgv antes de abrir archinstall e novamente no alvo. O auxiliar AUR do live é extraído do pacote verificado. No alvo, pacman instala os pacotes locais completos após a validação externa. A configuração padrão de arquivos locais do pacman precisa aceitar a cópia já validada sem a assinatura adjacente. Não enfraquecer políticas globais de assinatura.

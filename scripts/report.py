@@ -57,7 +57,10 @@ def report(folder):
         label = run["environment"]["firmware"]
         yield (f"| [{label}]({label.lower()}/serial.log) | " + " | ".join(run["samples"])
                + f" | **{run['peak']}** | {500-run['peak']} |")
-    yield "\nValores em MiB de `free -m`. Os instantes são nominais a partir da detecção do painel. "
+    if milestone == "M1":
+        yield "\nValores em MiB de `free -m`. A estabilização começa após fechar as boas-vindas e confirmar o painel."
+    else:
+        yield "\nValores em MiB de `free -m`. Os instantes são nominais a partir da detecção do painel. "
     yield "A margem é a distância até o limite, não a RAM disponível para o jogo.\n"
     yield "## Serviços em execução\n"
     yield "Leitura de `MemoryCurrent` em MiB por cgroup logo após a série. "

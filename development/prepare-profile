@@ -53,7 +53,7 @@ def prepare(bundle=None):
     system = root/"etc/systemd/system"
     (system/"multi-user.target.wants/NetworkManager.service").symlink_to("/usr/lib/systemd/system/NetworkManager.service")
     svc = system/"creeper-baseline.service"
-    svc.write_text(svc.read_text().replace("M0 live", "M1 live"))
+    svc.write_text(svc.read_text().replace("M0 live", "M2 live"))
     menu = root/"usr/share/applications"
     menu.mkdir(parents=True, exist_ok=True)
     for name, title, command in [("install","Instalar Creeper OS","creeper-install --gui"),

@@ -45,6 +45,10 @@ Os pacotes são assinados e vêm de core e extra. A receita de build requer o ch
 
 O executável de diagnóstico `usr/local/bin/smem` é o script Python 3 sem alterações do [smem 1.5-3](https://packages.debian.org/trixie/smem), Matt Mackall, GPL-2.0-or-later. Foi extraído do pacote all por falta de um pacote nos índices Arch consultados. Nenhuma biblioteca ou binário nativo Debian é instalado no live. O hash fica no teste automatizado e os avisos de licença em `/usr/local/share/licenses/smem`. O script só executa após a amostragem.
 
+## Versão M1
+
+O gerador `scripts/profile-m1` combina o perfil mínimo e os arquivos de `versions/m1` no diretório de saída. O auxiliar paru vem de uma versão binária oficial do projeto, com hash fixado. O login inicia a janela GTK e o coletor espera pelo encerramento dela antes de iniciar a estabilização. NetworkManager inicia no boot e os sockets do usuário atendem à primeira solicitação de áudio. O diagnóstico posterior aciona os serviços do PipeWire e consulta o estado do WirePlumber. Ver [inventário e consumo](../results/M1/README.md).
+
 ## Contratos do produto instalado
 
 Os contratos abaixo orientam M1–M7. A ISO M0 serve de referência para comparar o custo de cada incremento.

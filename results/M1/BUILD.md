@@ -1,0 +1,24 @@
+# Construção do M1
+
+A imagem foi gerada por mkarchiso 92 em uma VM Arch Linux x86_64 separada, com QEMU TCG, bootstrap Arch de 1º de dezembro de 2026 e espelho local de pacotes de core e extra. O relógio da VM define a versão da ISO. A assinatura do bootstrap é descrita no [registro do M0](../M0/BUILD.md). O pacman verificou as assinaturas oficiais com o chaveiro Arch. O pacote perl-error correspondente ao índice da compilação foi recuperado do Arch Linux Archive e conferido com SHA-256 e assinatura. A lista de versões dos 398 pacotes consta no [manifesto](pkglist.txt).
+
+O pacote filesystem controla o caminho /usr/local/share/man no Arch. A primeira tentativa encontrou um conflito nesse diretório antes de instalar pacotes no destino. Ajustei a receita para colocar os manuais do paru em /usr/share/man, atualizei a área de preparação e retomei a montagem. O [log de construção](build.log) registra a instalação e a criação da mídia. Para reproduzir do zero, consulte o [guia do M1](../../docs/M1.md).
+
+O único auxiliar externo de pacotes nesta imagem é o paru 2.2.1 x86_64 pré-compilado, obtido da [release oficial](https://github.com/Morganamilo/paru/releases/tag/v2.2.1). O SHA-256 do arquivo tar.zst é `dca66fdd2b7c8e0ceff1133dbf5ba552cfa486af88f807170dd9b6ca0909d745`. A ferramenta é incluída pelo perfil e não aparece no manifesto do pacman. O binário informou libalpm 16.0.1 durante o teste.
+
+O [catálogo híbrido](layout.txt) inclui Syslinux com boot direto em BIOS e GRUB em UEFI. O verificador conferiu as duas entradas, opções do kernel, pacotes diretos e [SHA-512 do EROFS](integrity.txt). O checksum [SHA256SUMS](SHA256SUMS) permite conferir a ISO baixada. Não há assinatura de distribuição do Creeper OS.
+
+## Limites
+
+O initramfs avisou sobre possíveis firmwares ausentes de determinados controladores de rede, armazenamento, som e USB, incluindo Renesas. O GRUB registrou níveis SBAT distintos. O cenário de teste usa UEFI sem Secure Boot. Os testes de VM não comprovam suporte a esses controladores físicos. O teste sem porta serial no [M0.1](../M0.1/BUILD.md) documenta a correção compartilhada do caminho BIOS. A ocorrência original no VirtualBox precisa ser conferida nesse hipervisor.
+
+## Sessão e diagnóstico
+
+A janela GTK aparece no [boot UEFI](uefi/welcome.png) e no [boot BIOS sem serial com SVGA virtual](sem-serial/t120.png). As primeiras capturas do modo de referência ocorreram antes do desenho da janela. A imagem de boas-vindas em UEFI foi selecionada entre as capturas periódicas da mesma execução. O verificador passou a salvar vários quadros dessa fase para facilitar a conferência.
+
+O protocolo mede a base após o fechamento das boas-vindas. Só então o coletor faz consultas locais de pacotes, testa o NetworkManager e abre um cliente do PipeWire. Nenhuma unidade do sistema ou do usuário apareceu em falha nas duas séries de referência. O teste registrou dois avisos que afetam a interpretação.
+
+- O mkarchiso remove os índices sincronizados de core e extra do live. As consultas locais funcionaram. Os testes não validam a instalação de um pacote remoto do AUR.
+- A sessão não inclui RTKit. O PipeWire avisou que não recebeu permissões de tempo real. A reprodução em baixa latência e o desempenho em jogos precisam de medição própria.
+
+Em um [terceiro boot com dispositivos](devices/serial.log) a mesma ISO registrou 348, 346 e 346 MiB em BIOS. O estado da rede ficou em `connected (site only)` com a rede externa bloqueada. O QEMU usou rede virtio com DHCP e uma placa HDA emulada. Essa série não participa da comparação sem rede. O teste do servidor PipeWire sozinho não comprova a existência de uma saída de áudio.

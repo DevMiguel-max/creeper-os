@@ -1,6 +1,19 @@
 # Creeper OS
 
-![Welcome to Creeper OS](archiso/airootfs/usr/local/share/creeper/serra.png)
+![Welcome to Creeper OS](results/M1/uefi/welcome.png)
+
+## M1 · XFCE Live
+
+[Versões no GitHub](https://github.com/DevMiguel-max/creeper-os/releases) · [Guia de boot e compilação](docs/M1.md) · [SHA-256](results/M1/SHA256SUMS) · [Medições por serviço](results/M1/README.md)
+
+O M1 inicia direto em BIOS, mantém GRUB em UEFI sem Secure Boot e recebe você com **Welcome to Creeper OS**. Use Win+W para abrir novamente, Win+N para configurar a rede ou Ctrl+Alt+T para abrir o terminal. O live traz NetworkManager, PipeWire, WirePlumber e paru. A sessão é temporária e não há instalador nesta versão.
+
+| QEMU · 2 GiB e 2 vCPUs | 60 s | 65 s | 70 s | Pico após login |
+|---|---:|---:|---:|---:|
+| [BIOS](results/M1/bios/desktop.png) | 332 | 330 | 330 | **332 MiB** |
+| [UEFI](results/M1/uefi/desktop.png) | 328 | 326 | 326 | **328 MiB** |
+
+Os dois boots ficaram abaixo de 500 MiB após o fechamento das boas-vindas. A coleta precede o teste de áudio e a abertura de aplicativos. Para gerar o M1, use `sudo ./scripts/build M1`. No VirtualBox, desligue completamente a VM e substitua o disco óptico antigo antes de iniciar a nova ISO.
 
 ## M0.1 · Correção do boot BIOS
 
@@ -17,13 +30,13 @@ O [M0.1](results/M0.1/BUILD.md) entra diretamente no kernel em BIOS. Foi testado
 
 O limite é de 500 MiB conforme `free -m`. As duas sessões usaram apenas zram para swap. [Welcome no boot](results/M0/uefi/welcome.png) e [terminal](results/M0/bios/terminal.png).
 
-**M1–M7 estão em desenvolvimento.** Os [scripts experimentais](development/README.md) ficam separados da imagem testada. As medições acima valem apenas para o M0.
+**M2–M7 estão em desenvolvimento.** Os [scripts experimentais](development/README.md) ficam separados da imagem testada. As medições acima valem apenas para o M0.
 
 O M0 é uma imagem de teste de XFCE mínimo em Arch Linux. Inicia por BIOS ou UEFI sem Secure Boot. O live usa uma sessão temporária, sem acesso administrativo por senha e sem instalador, e não grava em discos locais. Não há persistência. Mantenha a mídia conectada até desligar.
 
 Para abrir o terminal, use Ctrl+Alt+T. Para o menu, Win+Espaço. Win+R abre o lançador, Win+D alterna a exibição da área de trabalho, Win+setas encaixam a janela e Alt+F4 fecha. Para medir RAM, não interaja até a coleta terminar. O resultado fica em `/run/creeper-M0-BIOS.log` ou `/run/creeper-M0-UEFI.log`.
 
-## Como reproduzir
+## Como reproduzir a base mínima
 
 Em Arch atualizado, instale as dependências descritas no [guia de operação](docs/OPERACAO.md) e execute na raiz do projeto.
 

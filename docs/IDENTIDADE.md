@@ -15,6 +15,8 @@ A saudação pública é **Welcome to Creeper OS**. O sistema preserva a indica�
 
 Os elementos gráficos são originais. A paisagem foi construída em uma grade de 480 × 270 com camadas de montanhas, floresta, água, reflexos e luzes. A tipografia em pixels no alto da cena é parte do fundo. A marca no botão do menu usa um cristal facetado de 16 × 16. Não há janela de boas-vindas residente, download de fonte, arte de terceiros, logo oficial ou personagem.
 
+O M1 inclui uma [janela GTK de boas-vindas](../results/M1/uefi/welcome.png) com o cristal, título, atalhos, três ações rápidas e botão verde para entrar no desktop. Ela é aberta uma vez por sessão live e se encerra antes da medição. Win+W abre novamente sem temporizador.
+
 A variante LAB estende a marca às entradas do systemd-boot, à identificação do GRUB, ao instalador, ao menu de ferramentas e ao diálogo de primeiro login **Welcome to Creeper OS**. O diálogo encerra ao concluir a escolha. Essas extensões ainda não passaram pelos ensaios de boot do M0.
 
 A paleta usa o fundo profundo `#091327`, o painel `#111f20`, a folhagem `#408d61`, o foco `#84ee9b` e a luz `#eaffbd`. Para atualizar as imagens a partir do código-fonte, executar `node scripts/art.mjs` e repetir os testes. Os PNGs do perfil ficam prontos para o mkarchiso. O Node não faz parte do live.

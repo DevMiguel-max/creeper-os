@@ -77,6 +77,7 @@ class Installer(unittest.TestCase):
             iso = dest / "profiledef.sh"
             sp.run(["bash", "-n", iso], check=True)
             self.assertIn("creeper-os-lab", iso.read_text())
+            self.assertIn("creeper-measure M2 live", (dest/"airootfs/etc/systemd/system/creeper-baseline.service").read_text())
             self.assertNotIn("archinstall", (ROOT/"archiso/packages.x86_64").read_text().split())
             self.assertIn("archinstall", (dest/"packages.x86_64").read_text().split())
             self.assertFalse((ROOT/"archiso/airootfs/etc/sudoers.d/creeper-live").exists())
