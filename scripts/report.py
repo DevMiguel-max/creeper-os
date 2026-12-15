@@ -14,7 +14,8 @@ def parse(folder, firmware):
     directory = folder/firmware.lower()
     info = json.loads((directory/"environment.json").read_text())
     raw = (directory/"serial.log").read_text(errors="replace")
-    peak = verify(raw, firmware)
+    milestone = info.get("milestone", "M0")
+    peak = verify(raw, firmware, milestone)
     data = raw.split("CREEPER_BEGIN")[-1].split("CREEPER_END")[0]
     units = dict(re.findall(r"^(\S+\.service) (\d+|\[not set\])$", data, re.M))
     if not units or info["firmware"] != firmware:
@@ -35,7 +36,11 @@ def report(folder):
             raise ValueError(f"Ambientes diferentes em {field}")
     if (info["ram_mib"], info["vcpus"], info["vga"]) != (2048, 2, "std"):
         raise ValueError("Fora da configuração de referência")
-    yield "# M0 · Memória após login no XFCE\n"
+    milestone = info.get("milestone", "M0")
+    if milestone != efi["environment"].get("milestone", "M0"):
+        raise ValueError("Os dois boots devem medir o mesmo marco")
+    version = "M0.1" if "creeper-os-m0.1-" in info["iso"] else milestone
+    yield f"# {version} · Memória após login no XFCE\n"
     yield f"ISO `{info['iso']}` com SHA-256 `{info['sha256']}`.\n"
     yield (f"{info['qemu']}, {info['accelerator'].upper()}, {info['vcpus']} vCPUs, "
            f"{info['ram_mib']} MiB e VGA {info['vga']}. "
@@ -78,7 +83,12 @@ def report(folder):
             n = run["pss"].get(name)
             return f"{n/1024:.2f}" if n is not None else "—"
         yield f"| `{name}` | {memory(bios)} | {memory(efi)} |"
-    yield "\n[Build e limitações](BUILD.md) · [Saudação BIOS](bios/welcome.png) · [Saudação UEFI](uefi/welcome.png)\n"
+    links = ["[Build e limitações](BUILD.md)"]
+    for mode in ("BIOS", "UEFI"):
+        capture = f"{mode.lower()}/welcome.png"
+        if (folder/capture).exists():
+            links.append(f"[Saudação {mode}]({capture})")
+    yield "\n" + " · ".join(links) + "\n"
     yield "[Desktop BIOS](bios/desktop.png) · [Desktop UEFI](uefi/desktop.png) · [Pacotes](pkglist.txt)"
 
 

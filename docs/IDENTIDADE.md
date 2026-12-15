@@ -5,7 +5,7 @@ A saudação pública é **Welcome to Creeper OS**. O sistema preserva a indica�
 | Onde aparece | Implementação |
 |---|---|
 | Mídia e nome da ISO | `archiso/profiledef.sh` define nome, volume, publicador e aplicativo |
-| Boot BIOS | `syslinux/syslinux.cfg` usa o menu de texto com título e seleção verde |
+| Boot BIOS | `syslinux/syslinux.cfg` mostra a saudação em texto e inicia diretamente desde M0.1. A imagem M0 original usa um menu verde |
 | Boot UEFI | `grub/grub.cfg` seleciona o live com a saudação e o esquema verde |
 | Inicialização do Linux | `/etc/os-release` define NAME, PRETTY_NAME, ID, cor ANSI e logotipo. O systemd compõe a própria mensagem de boas-vindas |
 | Console e login | `/etc/issue`, `/etc/hostname` e `/etc/motd` |

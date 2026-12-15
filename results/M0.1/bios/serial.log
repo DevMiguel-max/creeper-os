@@ -1,0 +1,148 @@
+CREEPER_BEGIN milestone=M0 firmware=BIOS
+2026-12-15T22:08:56Z
+Linux 7.3.8-arch1-1
+b5917f0a-d08c-4bb8-be14-23ca65f4118a
+XFCE_READY settle_seconds=60
+   1280x800      74.99*+
+               total        used        free      shared  buff/cache   available
+Mem:            1957         330        1067          17         713        1626
+Swap:            978           0         978
+SAMPLE index=1 used_mib=330
+               total        used        free      shared  buff/cache   available
+Mem:            1957         328        1067          17         715        1628
+Swap:            978           0         978
+SAMPLE index=2 used_mib=328
+               total        used        free      shared  buff/cache   available
+Mem:            1957         328        1067          17         715        1628
+Swap:            978           0         978
+SAMPLE index=3 used_mib=328
+PEAK used_mib=330 ceiling_mib=500
+Filename				Type		Size		Used		Priority
+/dev/zram0                              partition	1001980		0		100
+UNIT memory_current_bytes
+creeper-baseline.service 4038656
+dbus-broker.service 2732032
+getty@tty1.service 3334144
+systemd-journald.service 8818688
+systemd-logind.service 1957888
+systemd-udevd.service 19574784
+systemd-userdbd.service 3858432
+user@1000.service 11288576
+creeper-baseline.service enabled enabled
+getty@.service           enabled enabled
+systemd-userdbd.socket   enabled enabled
+remote-fs.target         enabled ignored
+Startup finished in 9.006s (kernel) + 21.742s (userspace) = 30.749s 
+multi-user.target reached after 21.739s in userspace.
+8.348s dev-sr0.device
+6.372s dev-loop0.device
+4.869s ldconfig.service
+2.850s systemd-udev-trigger.service
+2.817s systemd-tmpfiles-setup.service
+2.379s systemd-tmpfiles-setup-dev-early.service
+1.614s systemd-journald.service
+1.320s systemd-journal-catalog-update.service
+1.177s systemd-journal-flush.service
+1.142s user@1000.service
+1.141s dev-hugepages.mount
+1.140s dev-mqueue.mount
+1.109s sys-kernel-debug.mount
+1.097s sys-kernel-config.mount
+1.051s kmod-static-nodes.service
+1.039s sys-kernel-tracing.mount
+ 938ms sys-fs-fuse-connections.mount
+ 922ms systemd-userdbd.service
+ 858ms systemd-userdb-load-credentials.service
+ 819ms systemd-logind.service
+ 793ms systemd-vconsole-setup.service
+ 774ms systemd-zram-setup@zram0.service
+ 705ms systemd-modules-load.service
+ 695ms systemd-random-seed.service
+ 642ms systemd-machine-id-commit.service
+ 621ms systemd-sysctl.service
+ 598ms systemd-remount-fs.service
+ 556ms systemd-udev-load-credentials.service
+ 501ms systemd-udevd.service
+ 495ms systemd-update-utmp.service
+ 431ms dev-zram0.swap
+ 360ms systemd-tmpfiles-setup-dev.service
+ 322ms systemd-user-sessions.service
+ 317ms tmp.mount
+ 310ms user-runtime-dir@1000.service
+ 249ms dbus-broker.service
+ 210ms systemd-update-done.service
+ 121ms systemd-sysusers.service
+  59ms systemd-journalctl.socket
+  39ms polkit-agent-helper.socket
+    PID USER       RSS COMMAND
+    532 live     102820 Xorg
+    553 live     50212 xfsettingsd
+    557 live     40440 xfce4-panel
+    544 live     38228 xfwm4
+      1 root     16332 systemd
+    483 live     12616 systemd
+    382 root     11920 systemd-udevd
+    456 root      8316 login
+    592 live      8032 at-spi2-registr
+    560 live      8020 at-spi-bus-laun
+    345 root      7196 systemd-journal
+    447 root      7168 systemd-logind
+    586 live      6704 xfconfd
+    603 live      6364 dconf-service
+    419 root      6144 systemd-userwor
+    418 root      5916 systemd-userwor
+    420 root      5912 systemd-userwor
+    368 root      4756 systemd-userdbd
+    493 live      4616 bash
+    457 root      4316 bash
+    445 dbus      4284 dbus-broker-lau
+    485 live      3912 (sd-pam)
+    507 live      3900 startx
+    573 live      3800 dbus-broker-lau
+    547 live      3792 dbus-broker-lau
+    800 root      3644 ps
+    446 dbus      3544 dbus-broker
+    548 live      3020 dbus-broker
+    531 live      2820 xinit
+    574 live      2724 dbus-broker
+    801 root      1864 head
+    471 root      1856 tee
+      2 root         0 kthreadd
+      3 root         0 pool_workqueue_release
+  PID User     Name                          USS      PSS      RSS 
+  532 live     Xorg                        74900    85842   102820 
+  553 live     xfsettingsd                 14788    27823    50212 
+  557 live     xfce4-panel                 11716    20592    40440 
+  544 live     xfwm4                        9132    18211    38228 
+  802 root     smem                        15676    15908    18632 
+    1 root     systemd                      4284     7237    16332 
+  382 root     systemd-udevd                3864     5113    11920 
+  456 root     login                        3856     4596     8316 
+  483 live     systemd                      2044     4443    12616 
+  345 root     systemd-journal              1848     2385     7208 
+  485 live     (sd-pam                      1716     1947     3912 
+  447 root     systemd-logind               1200     1910     7168 
+  592 live     at-spi2-registr               856     1713     8032 
+  560 live     at-spi-bus-laun               840     1701     8020 
+  493 live     bash                          876     1461     4616 
+  586 live     xfconfd                       772     1361     6704 
+  419 root     systemd-userwor               720     1251     6144 
+  418 root     systemd-userwor               728     1196     5916 
+  420 root     systemd-userwor               712     1193     5912 
+  603 live     dconf-service                 616     1189     6364 
+  457 root     bash                          544     1150     4316 
+  445 dbus     dbus-broker-lau               740     1125     4284 
+  446 dbus     dbus-broker                   844     1020     3544 
+  368 root     systemd-userdbd               616      941     4756 
+  507 live     startx                        348      896     3900 
+  573 live     dbus-broker-lau               332      715     3800 
+  547 live     dbus-broker-lau               288      671     3792 
+  548 live     dbus-broker                   316      500     3020 
+  531 live     xinit                         224      402     2820 
+  574 live     dbus-broker                   212      383     2724 
+  803 root     head                          152      206     1792 
+  471 root     tee                           148      204     1856 
+  UNIT LOAD ACTIVE SUB DESCRIPTION
+
+0 loaded units listed.
+CREEPER_END status=0

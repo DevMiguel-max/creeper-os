@@ -2,6 +2,10 @@
 
 ![Welcome to Creeper OS](archiso/airootfs/usr/local/share/creeper/serra.png)
 
+## M0.1 · Correção do boot BIOS
+
+O [M0.1](results/M0.1/BUILD.md) entra diretamente no kernel em BIOS. Foi testado com e sem porta serial em QEMU. A [nova série](results/M0.1/README.md) registrou picos de 330 MiB em BIOS e 324 MiB em UEFI. No VirtualBox, desligue a VM antes de trocar o disco óptico e evite restaurar uma sessão salva do menu antigo. [Instruções](docs/OPERACAO.md).
+
 ## M0 · Live x86_64
 
 **Aprovado no QEMU TCG com 2 GiB, duas vCPUs e VGA padrão.** [Resultados por serviço](results/M0/README.md) e [registro da construção](results/M0/BUILD.md).

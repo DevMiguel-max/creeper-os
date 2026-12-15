@@ -42,6 +42,12 @@ qemu-system-x86_64 -machine pc -accel tcg -cpu max -smp 2 -m 2048 \
   -vga std -nic none -boot order=d -cdrom "$iso" -serial file:manual.log
 ```
 
+## VirtualBox e o contador do BIOS
+
+Se a ISO M0 antiga parar em “Automatic boot in 3 seconds”, desligue a VM por completo e descarte o estado salvo dessa sessão Live, se houver. Uma sessão restaurada continua executando o código antigo. Em **Configurações → Armazenamento**, retire a imagem antiga e selecione a ISO nova na unidade óptica. Em **Sistema → Placa-mãe**, confira a ordem do boot. Use 2 núcleos, 2 GiB de RAM, Linux de 64 bits, VMSVGA com 128 MiB de vídeo e aceleração 3D desligada no primeiro teste.
+
+A partir da M0.1 o caminho BIOS inicia o kernel diretamente. Se voltar a aparecer o contador verde do Syslinux, confira de novo a mídia e o estado salvo. Para testar o outro caminho, desligue e marque **Habilitar EFI** sem Secure Boot. O menu UEFI usa GRUB. O firmware da máquina física não precisa ser alterado. A verificação experimental em SeaBIOS está documentada [no relatório M0.1](../results/M0.1/BUILD.md).
+
 ## Pendrive
 
 **A gravação apaga o dispositivo de destino inteiro.** Fazer backup, retirar outras mídias removíveis e confirmar fabricante, tamanho e série. Não gravar a imagem sobre um sistema montado. No Windows, selecionar a ISO e o pendrive no Rufus e escolher modo DD quando oferecido. No balenaEtcher, escolher arquivo e destino, iniciar a gravação e aguardar a validação. Não abrir ou formatar partições sugeridas pelo sistema depois da gravação.

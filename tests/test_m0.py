@@ -67,6 +67,22 @@ class Profile(unittest.TestCase):
             self.assertEqual((LIVE/f"usr/local/share/creeper/{name}.png").read_bytes()[:8],
                              bytes.fromhex("89504e470d0a1a0a"))
 
+    def test_bios_direct_boot(self):
+        cfg = (PROFILE/"syslinux/syslinux.cfg").read_text()
+        directives = [line.split()[0] for line in cfg.splitlines() if line and not line.startswith("#")]
+        self.assertFalse({"SERIAL", "UI", "MENU"} & set(directives))
+        for expected in ["PROMPT 0", "DEFAULT creeper", "LABEL creeper", "SAY Welcome to Creeper OS"]:
+            self.assertIn(expected, cfg)
+        self.assertNotIn("ttyS0", cfg)
+        fix = runpy.run_path(str(ROOT/"scripts/fix-m0-bios.py"))
+        original = b"SERIAL 0 115200\nUI menu.c32\nAPPEND archisosearchuuid=2026-12-15-13-15-52-00 console=tty0"
+        patch = fix["direct_config"](original)
+        self.assertEqual(len(patch), fix["LENGTH"])
+        self.assertIn(b"archisosearchuuid=2026-12-15-13-15-52-00", patch)
+        self.assertNotIn(b"%", patch)
+        with self.assertRaises(ValueError):
+            fix["direct_config"](b"invalid")
+
     def test_smem(self):
         self.assertEqual(hashlib.sha256((LIVE/"usr/local/bin/smem").read_bytes()).hexdigest(),
                          "9925b244c6219902fe780c2f227517a4ec367f6647e5f52bfb7d500e19cb97cf")
