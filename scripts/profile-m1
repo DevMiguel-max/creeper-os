@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""Compõe o perfil reproduzível do M1 sem alterar o M0."""
+from pathlib import Path
+import argparse
+import hashlib
+import shutil
+import subprocess as sp
+import tempfile
+
+BASE = Path(__file__).resolve().parents[1]
+OVERLAY = BASE/"versions/m1"
+PARU = "https://github.com/Morganamilo/paru/releases/download/v2.2.1/paru-v2.2.1-x86_64.tar.zst"
+DIGEST = "dca66fdd2b7c8e0ceff1133dbf5ba552cfa486af88f807170dd9b6ca0909d745"
+
+
+def replace(file, old, new):
+    text = file.read_text()
+    if text.count(old) != 1:
+        raise ValueError(f"Verifique a versão de {file} antes de substituir {old!r}")
+    file.write_text(text.replace(old, new))
+
+
+def compose(dest):
+    shutil.copytree(BASE/"archiso", dest, symlinks=True, dirs_exist_ok=True)
+    root = dest/"airootfs"
+    shutil.copytree(OVERLAY/"airootfs", root, symlinks=True, dirs_exist_ok=True,
+                    ignore=shutil.ignore_patterns("__pycache__"))
+    with (dest/"packages.x86_64").open("a") as packages:
+        packages.write((OVERLAY/"packages.extra").read_text())
+    profile = dest/"profiledef.sh"
+    replace(profile, "creeper-os-m0", "creeper-os-m1")
+    replace(profile, "M0 XFCE", "M1 XFCE")
+    replace(profile, 'iso_label="CREEPER_', 'iso_label="CRPM1_')
+    with profile.open("a") as script:
+        for name in ["paru", "creeper-welcome", "creeper-check-session"]:
+            script.write(f'file_permissions["/usr/local/bin/{name}"]="0:0:755"\n')
+    service = root/"etc/systemd/system/creeper-baseline.service"
+    replace(service, "M0 live", "M1 live")
+    measure = root/"usr/local/bin/creeper-measure"
+    replace(measure, "ready() {", """ready() {
+    [[ -f /run/user/$uid/creeper-welcome.done ]] &&
+    ! pgrep -u "$uid" -f '^(/usr/bin/)?python3 .*creeper-welcome' >/dev/null &&""")
+    replace(measure, 'exit "$status"', '''if ! /usr/local/bin/creeper-check-session; then
+    echo "ERROR sessão M1"
+    status=1
+fi
+exit "$status"''')
+    replace(measure, "    if ready; then break; fi",
+            """    if [[ -f /run/user/$uid/creeper-welcome.shown && -z ${shown:-} ]]; then
+        echo WELCOME_VISIBLE
+        shown=1
+    fi
+    if ready; then break; fi""")
+    skel = root/"etc/skel"
+    replace(skel/".xinitrc", 'exec xfwm4', 'creeper-welcome --login &\nexec xfwm4')
+    replace(skel/".bashrc", "Live XFCE  ·  sessão temporária", "M1 Live  ·  Win+W abre as boas-vindas")
+    keys = skel/".config/xfce4/xfconf/xfce-perchannel-xml/xfce4-keyboard-shortcuts.xml"
+    anchor = '      <property name="&lt;Super&gt;r"'
+    shortcuts = {
+        "&lt;Super&gt;w": "creeper-welcome",
+        "&lt;Super&gt;n": "xfce4-terminal -x nmtui",
+        "XF86AudioMute": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+        "XF86AudioRaiseVolume": "wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+",
+        "XF86AudioLowerVolume": "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-",
+    }
+    lines = [f'      <property name="{key}" type="string" value="{cmd}"/>' for key, cmd in shortcuts.items()]
+    replace(keys, anchor, "\n".join(lines+[anchor]))
+    return root
+
+
+def install_paru(root, local):
+    with tempfile.TemporaryDirectory() as work:
+        archive = Path(work)/"paru.tar.zst"
+        if local:
+            shutil.copyfile(local, archive)
+        else:
+            sp.run(["curl", "--proto", "=https", "--proto-redir", "=https", "-fsSL",
+                    "--retry", "2", "-o", archive, PARU], check=True)
+        if hashlib.sha256(archive.read_bytes()).hexdigest() != DIGEST:
+            raise ValueError("Arquivo do paru 2.2.1 divergente")
+        for member, path in [("paru", "usr/local/bin/paru"), ("paru.conf", "etc/paru.conf"),
+                             ("man/paru.8", "usr/share/man/man8/paru.8"),
+                             ("man/paru.conf.5", "usr/share/man/man5/paru.conf.5")]:
+            data = sp.check_output(["bsdtar", "-xOf", archive, member])
+            if not data or (member == "paru" and not data.startswith(b"\x7fELF")):
+                raise ValueError("Conteúdo do paru inválido")
+            dest = root/path
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(data)
+        (root/"usr/local/bin/paru").chmod(0o755)
+        license_dir = root/"usr/local/share/licenses/paru"
+        license_dir.mkdir(parents=True, exist_ok=True)
+        (license_dir/"origem.txt").write_text("Paru 2.2.1 · GPL-3.0-or-later\n"
+             "https://github.com/Morganamilo/paru/tree/v2.2.1\n" + PARU + "\nSHA-256 " + DIGEST + "\n")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--paru", type=Path, help="Arquivo oficial paru-v2.2.1-x86_64.tar.zst")
+    args = parser.parse_args()
+    (BASE/"out").mkdir(exist_ok=True)
+    dest = Path(tempfile.mkdtemp(prefix="profile-m1-", dir=BASE/"out"))
+    install_paru(compose(dest), args.paru)
+    print(dest)

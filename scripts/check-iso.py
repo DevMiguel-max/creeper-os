@@ -14,7 +14,7 @@ def require(ok, why):
         raise ValueError(why)
 
 
-def inspect(iso):
+def inspect(iso, milestone="M0"):
     def xorriso(*args):
         return subprocess.run(["xorriso", "-indev", str(iso), *args], check=True,
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True).stdout
@@ -35,10 +35,16 @@ def inspect(iso):
                     "/creeper/boot/x86_64/vmlinuz-linux", "/creeper/boot/x86_64/initramfs-linux.img"):
             require(key in cfg, f"{mode} sem {key}")
         require("%ARCHISO_UUID%" not in cfg, "UUID sem substituição")
+        if mode == "BIOS" and milestone == "M1":
+            require("PROMPT 0" in cfg and "DEFAULT creeper" in cfg, "Sem boot direto")
+            require(not re.search(r"^(SERIAL|UI|MENU)\s", cfg, re.M), "Menu ou serial no BIOS")
         print(mode, "OK")
     installed = {r.split()[0] for r in read_member("/creeper/pkglist.x86_64.txt").splitlines()}
     profile = Path(__file__).resolve().parents[1]/"archiso/packages.x86_64"
-    missing = set(profile.read_text().split())-installed
+    required = set(profile.read_text().split())
+    if milestone == "M1":
+        required.update((profile.parents[1]/"versions/m1/packages.extra").read_text().split())
+    missing = required-installed
     require(not missing, f"Pacotes diretos ausentes: {sorted(missing)}")
     print(f"{len(installed)} pacotes, todos os componentes diretos presentes")
     expected = read_member("/creeper/x86_64/airootfs.sha512").split()[0]
@@ -61,7 +67,9 @@ def inspect(iso):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("iso", type=Path)
+    parser.add_argument("--milestone", choices=["M0", "M1"], default="M0")
+    args = parser.parse_args()
     try:
-        inspect(parser.parse_args().iso)
+        inspect(args.iso, args.milestone)
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:
         sys.exit(str(exc))

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Welcome to Creeper OS
+Comment=Primeiros passos, rede e áudio
+Type=Application
+Icon=creeper-os
+Exec=creeper-welcome
+Terminal=false
+Categories=System;
+StartupNotify=false

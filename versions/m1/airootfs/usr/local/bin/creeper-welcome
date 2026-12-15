@@ -1,0 +1,127 @@
+#!/usr/bin/python3
+"""Welcome to Creeper OS · janela GTK independente, sem daemon."""
+from pathlib import Path
+import fcntl
+import os
+import subprocess
+import sys
+
+import gi
+gi.require_version("Gtk", "3.0")
+gi.require_version("Gdk", "3.0")
+from gi.repository import Gdk, GLib, Gtk, GdkPixbuf
+
+RUNTIME = Path(os.environ["XDG_RUNTIME_DIR"])
+BRAND = Path("/usr/local/share/creeper")
+STYLE = b"""
+#creeper {background-color:#0c191b; color:#edf9ed;}
+#creeper label {color:#edf9ed;}
+#creeper #muted {color:#adbfbe; font-size:13px;}
+#creeper #eyebrow {color:#87efa5; font:bold 11px monospace; letter-spacing:2px;}
+#creeper #headline {font:bold 25px sans-serif;}
+#creeper #keys {color:#a3c7bd; font:12px monospace;}
+#creeper button {background:#162c2e; color:#f0fff1; border:1px solid #31504d;
+                   box-shadow:none; border-radius:4px; padding:10px 16px;}
+#creeper button:hover {background:#21473f; border-color:#63c57f;}
+#creeper #enter {background:#8bf2a2; border-color:#a6fab4; box-shadow:inset 0 -3px #459969;}
+#creeper #enter label {color:#0d2418; font-weight:bold;}
+#creeper #enter:hover {background:#bcffc4;}
+#creeper separator {background:#25403c;}
+"""
+
+
+class Welcome(Gtk.Window):
+    def __init__(self, login):
+        super().__init__(title="Welcome to Creeper OS")
+        self.set_name("creeper")
+        self.set_resizable(False)
+        self.set_position(Gtk.WindowPosition.CENTER)
+        self.set_default_size(570, 310)
+        self.set_icon_from_file(str(BRAND/"cristal.png"))
+        self.connect("destroy", Gtk.main_quit)
+        css = Gtk.CssProvider()
+        css.load_from_data(STYLE)
+        Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), css,
+                                                 Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=15)
+        body.set_border_width(25)
+        self.add(body)
+
+        def label(box, text, name):
+            widget = Gtk.Label(label=text, xalign=0)
+            widget.set_name(name)
+            box.pack_start(widget, False, False, 0)
+            return widget
+
+        hero = Gtk.Box(spacing=16)
+        body.pack_start(hero, False, False, 0)
+        crystal = GdkPixbuf.Pixbuf.new_from_file(str(BRAND/"cristal.png"))
+        hero.pack_start(Gtk.Image.new_from_pixbuf(crystal.scale_simple(
+            64, 64, GdkPixbuf.InterpType.NEAREST)), False, False, 0)
+        title = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=5)
+        hero.pack_start(title, True, True, 0)
+        label(title, "M1  /  LIVE     +     XFCE", "eyebrow")
+        label(title, "Welcome to Creeper OS", "headline")
+        label(body, "Sessão temporária. As alterações se perdem ao desligar.", "muted")
+        row = Gtk.Box(spacing=10, homogeneous=True)
+        body.pack_start(row, False, False, 0)
+        for name, command in [("Terminal", []), ("Rede", ["-x", "nmtui"]),
+                              ("Áudio", ["-x", "alsamixer"])]:
+            button = Gtk.Button(label=name)
+            button.connect("clicked", self.launch, command)
+            row.pack_start(button, True, True, 0)
+        label(body, "Win + W   Boas-vindas       Win + Espaço   Menu", "keys")
+        body.pack_start(Gtk.Separator(), False, False, 0)
+        foot = Gtk.Box(spacing=12)
+        body.pack_end(foot, False, False, 0)
+        self.status = label(foot, "Creeper OS  /  x86_64", "muted")
+        enter = Gtk.Button(label="Entrar no desktop")
+        enter.set_name("enter")
+        enter.connect("clicked", lambda *_: self.destroy())
+        foot.pack_end(enter, False, False, 0)
+        enter.grab_focus()
+        self.connect("key-press-event", self.key)
+        self.show_all()
+        if login:
+            self.remaining = 25
+            self.countdown()
+            GLib.timeout_add_seconds(1, self.countdown)
+            (RUNTIME/"creeper-welcome.shown").touch()
+
+    def launch(self, button, args):
+        subprocess.Popen(["xfce4-terminal", *args], start_new_session=True)
+        self.destroy()
+
+    def key(self, window, event):
+        if event.keyval == Gdk.KEY_Escape:
+            self.destroy()
+            return True
+        return False
+
+    def countdown(self):
+        if self.remaining <= 0:
+            self.destroy()
+            return False
+        self.status.set_text(f"Fechando em {self.remaining} s")
+        self.remaining -= 1
+        return True
+
+
+def main():
+    with (RUNTIME/"creeper-welcome.lock").open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return
+        login = "--login" in sys.argv
+        done = RUNTIME/"creeper-welcome.done"
+        if login and done.exists():
+            return
+        window = Welcome(login)
+        Gtk.main()
+        if login:
+            done.touch()
+
+
+if __name__ == "__main__":
+    main()

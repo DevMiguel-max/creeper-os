@@ -37,6 +37,13 @@ def verify(text, firmware, milestone="M0"):
         raise ValueError("Diagnóstico smem ausente")
     if not re.search(r"^Startup finished in ", data, re.M):
         raise ValueError("Diagnóstico systemd-analyze ausente")
+    if milestone == "M1":
+        markers = ("WELCOME_VISIBLE", "XFCE_READY", "PEAK used_mib=", "SESSION_CHECK M1", "SESSION_CHECK OK")
+        positions = [data.find(key) for key in markers]
+        if min(positions) < 0 or positions != sorted(positions):
+            raise ValueError("Boas-vindas, medição ou diagnóstico da sessão M1 incompletos")
+        if not re.search(r"^paru v?2\.2\.1\b", data, re.M | re.I):
+            raise ValueError("Versão inesperada do paru")
     return peak
 
 
@@ -109,6 +116,7 @@ def main():
     cli.add_argument("--milestone", choices=["M"+str(i) for i in range(8)], default="M0")
     cli.add_argument("--timeout", type=int, default=900)
     cli.add_argument("--show", action="store_true", help="Exibir o convidado durante o teste")
+    cli.add_argument("--devices", action="store_true", help="Ensaio separado com DHCP isolado e áudio Intel HDA")
     cli.add_argument("--keyboard", action="store_true", help="Capturar atalhos para inspeção após medir")
     cli.add_argument("--icount", type=int, choices=range(0, 8), help="Relógio virtual do TCG para hosts lentos")
     cli.add_argument("--ram", type=int, default=2048)
@@ -124,6 +132,9 @@ def main():
     cmd = ["qemu-system-x86_64", "-accel", accel, "-cpu", cpu, "-machine", "pc",
            "-m", str(args.ram), "-smp", "2", "-vga", "std", "-nic", "none", "-no-reboot",
            "-boot", "order=d", "-cdrom", str(args.iso.resolve()), "-serial", f"file:{serial}"]
+    if args.devices:
+        cmd[cmd.index("-nic")+1] = "user,model=virtio-net-pci,restrict=on"
+        cmd += ["-audiodev", "none,id=silent", "-device", "intel-hda", "-device", "hda-duplex,audiodev=silent"]
     if args.icount is not None:
         cmd.extend(["-icount", f"shift={args.icount},sleep=off", "-rtc", "clock=vm"])
     if not args.show:
@@ -136,7 +147,7 @@ def main():
             cmd.extend(["-drive", f"if=pflash,format=raw,unit=0,readonly=on,file={code}",
                         "-drive", f"if=pflash,format=raw,unit=1,file={nvram}"])
         version = sp.check_output([cmd[0], "--version"], text=True).splitlines()[0]
-        meta = dict(iso=args.iso.name, sha256=digest, ram_mib=args.ram, firmware=args.firmware,
+        meta = dict(milestone=args.milestone, devices=args.devices, iso=args.iso.name, sha256=digest, ram_mib=args.ram, firmware=args.firmware,
                     accelerator=accel, icount=args.icount, cpu=cpu, vcpus=2, vga="std", qemu=version)
         if args.firmware == "UEFI":
             meta["ovmf_sha256"] = hashlib.sha256(code.read_bytes()).hexdigest()
@@ -147,7 +158,7 @@ def main():
             if "QMP" not in message(proc):
                 raise RuntimeError("QMP indisponível")
             qmp(proc, "qmp_capabilities")
-            menu = False
+            menu = welcome = False
             while True:
                 if proc.poll() is not None:
                     raise RuntimeError(f"QEMU encerrou cedo. Consulte {out}/qemu.log")
@@ -155,6 +166,10 @@ def main():
                 if not menu and "Welcome to Creeper OS" in text:
                     screenshot(proc, out, "boot-menu")
                     menu = True
+                if not welcome and "WELCOME_VISIBLE" in text:
+                    time.sleep(2)
+                    screenshot(proc, out, "welcome")
+                    welcome = True
                 if "CREEPER_END status=" in text or time.monotonic() > deadline:
                     break
                 if time.monotonic() >= next_preview:
@@ -163,6 +178,10 @@ def main():
                 time.sleep(2)
             screenshot(proc, out, "desktop")
             peak = verify(text, args.firmware, args.milestone)
+            if args.devices and args.milestone == "M1":
+                session = text.split("SESSION_CHECK M1")[-1]
+                if not re.search(r"(?m)^connected( |$)", session) or "Audio" not in session:
+                    raise ValueError("Rede ou áudio ausente no teste de dispositivos")
             if args.keyboard:
                 shortcuts(proc, out)
             print(f"{args.firmware} {args.milestone} OK | pico {peak} MiB | {out}")

@@ -34,6 +34,8 @@ def report(folder):
     for field in ["iso", "sha256", "vcpus", "vga", "cpu", "accelerator", "icount", "ram_mib", "qemu"]:
         if info[field] != efi["environment"][field]:
             raise ValueError(f"Ambientes diferentes em {field}")
+    if info.get("devices") or efi["environment"].get("devices"):
+        raise ValueError("Mantenha o teste de periféricos separado da medição de referência")
     if (info["ram_mib"], info["vcpus"], info["vga"]) != (2048, 2, "std"):
         raise ValueError("Fora da configuração de referência")
     milestone = info.get("milestone", "M0")

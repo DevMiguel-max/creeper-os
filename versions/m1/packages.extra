@@ -1,0 +1,11 @@
+networkmanager
+pipewire
+pipewire-audio
+pipewire-alsa
+pipewire-pulse
+wireplumber
+alsa-utils
+git
+base-devel
+python-gobject
+gobject-introspection-runtime

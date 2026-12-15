@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Executado depois das amostras de RAM. O teste de áudio inicia o PipeWire.
+set -Eeuo pipefail
+export LC_ALL=C
+uid=$(id -u live)
+session() {
+    runuser -u live -- env XDG_RUNTIME_DIR="/run/user/$uid" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" "$@"
+}
+trap 'echo "SESSION_CHECK error line=$LINENO"' ERR
+echo "SESSION_CHECK M1"
+test "$(session id -u)" = "$uid"
+test "$uid" -ge 1000
+pacman -Q networkmanager pipewire pipewire-pulse wireplumber
+session paru --version
+session paru -Q pacman
+systemctl is-active NetworkManager.service
+nmcli -t -f STATE general
+session systemctl --user is-active pipewire.socket pipewire-pulse.socket
+session timeout 30 wpctl status
+session systemctl --user is-active pipewire.service wireplumber.service
+session systemctl --user --failed --no-pager
+echo "SESSION_CHECK OK"
