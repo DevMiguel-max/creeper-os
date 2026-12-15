@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+umask 022
+root=$(cd -- "$(dirname -- "$0")/.." && pwd -P)
+(( EUID == 0 )) || { echo "Execute com sudo em um host Arch." >&2; exit 2; }
+for tool in mkarchiso pacman grub-mkstandalone xorriso sha256sum; do
+    command -v "$tool" >/dev/null || { echo "Dependência ausente: $tool" >&2; exit 2; }
+done
+mkdir -p "$root/out"
+work=$(mktemp -d "$root/out/work-XXXXXXXX")
+dest=$(mktemp -d "$root/out/iso-XXXXXXXX")
+echo "Build em $work"
+mkarchiso -v -w "$work" -o "$dest" "$root/archiso" 2>&1 | tee "$dest/build.log"
+cd "$dest"
+sha256sum ./*.iso | tee SHA256SUMS
+xorriso -indev ./*.iso -report_el_torito plain -report_system_area plain >layout.txt 2>&1
+grep -Eq 'boot img .*BIOS' layout.txt
+grep -Eq 'boot img .*UEFI' layout.txt
+"$root/scripts/check-iso.py" ./*.iso | tee integrity.txt
+echo "ISO gerada e entradas BIOS e UEFI presentes em $dest"

@@ -1,0 +1,153 @@
+
+ISOLINUX 6.04 6.04-pre3-3-g05ac953c*  Copyright (C) 1994-2015 H. Peter Anvin et al
+e%@)0(B[0;0;37;40m[?25l[2J[1;11H[0;0;32;40mlqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqk[2;11H[0;0;32;40mx[0;1;32;40m                  Welcome to Creeper OS                   [0;0;32;40mx[3;11H[0;0;32;40mtqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqu[4;11H[0;0;32;40mx[0;1;37;42m Creeper OS  |  Live XFCE  |  BIOS                        [0;0;32;40mx[5;11H[0;0;32;40mx[0;0;37;40m                                                          [0;0;32;40mx[6;11H[0;0;32;40mx[0;0;37;40m                                                          [0;0;32;40mx[7;11H[0;0;32;40mx[0;0;37;40m                                                          [0;0;32;40mx[8;11H[0;0;32;40mx[0;0;37;40m                                                          [0;0;32;40mx[9;11H[0;0;32;40mx[0;0;37;40m                                                          [0;0;32;40mx[10;11H[0;0;32;40mx[0;0;37;40m                                                          [0;0;32;40mx[11;11H[0;0;32;40mx[0;0;37;40m                                                          [0;0;32;40mx[12;11H[0;0;32;40mx[0;0;37;40m                                                          [0;0;32;40mx[13;11H[0;0;32;40mx[0;0;37;40m                                                          [0;0;32;40mx[14;11H[0;0;32;40mx[0;0;37;40m                                                          [0;0;32;40mx[15;11H[0;0;32;40mx[0;0;37;40m                                                          [0;0;32;40mx[16;11H[0;0;32;40mmqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqj[0;0;32;40m[18;27HPress [Tab] to edit options[0;0;37;40m[24;1H[0;0;37;40m[22;1H[K[K[23;1H[K[24;1H[K[25;1H[20;26H[0;37;40mAutomatic boot in [0;1;37;40m3[0;37;40m seconds...[20;26H[0;37;40mAutomatic boot in [0;1;37;40m2[0;37;40m seconds...[20;25H[0;37;40m Automatic boot in [0;1;37;40m1[0;37;40m second... [1;11H[0;0;32;40mlqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqk[2;11H[0;0;32;40mx[0;1;32;40m                  Welcome to Creeper OS                   [0;0;32;40mx[3;11H[0;0;32;40mtqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqu[4;11H[0;0;32;40mx[0;1;37;42m Creeper OS  |  Live XFCE  |  BIOS                        [0;0;32;40mx[5;11H[0;0;32;40mx[0;0;37;40m                                                          [0;0;32;40mx[6;11H[0;0;32;40mx[0;0;37;40m                                                          [0;0;32;40mx[7;11H[0;0;32;40mx[0;0;37;40m                                                          [0;0;32;40mx[8;11H[0;0;32;40mx[0;0;37;40m                                                          [0;0;32;40mx[9;11H[0;0;32;40mx[0;0;37;40m                                                          [0;0;32;40mx[10;11H[0;0;32;40mx[0;0;37;40m                                                          [0;0;32;40mx[11;11H[0;0;32;40mx[0;0;37;40m                                                          [0;0;32;40mx[12;11H[0;0;32;40mx[0;0;37;40m                                                          [0;0;32;40mx[13;11H[0;0;32;40mx[0;0;37;40m                                                          [0;0;32;40mx[14;11H[0;0;32;40mx[0;0;37;40m                                                          [0;0;32;40mx[15;11H[0;0;32;40mx[0;0;37;40m                                                          [0;0;32;40mx[16;11H[0;0;32;40mmqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqj[0;0;32;40m[18;27HPress [Tab] to edit options[0;0;37;40m[24;1H[?25h[?25h[24;1H[0mLoading /creeper/boot/x86_64/vmlinuz-linux... ok
+Loading /creeper/boot/x86_64/initramfs-linux.img...ok
+[    1.274546][    T1] virt/tdx: TDX not supported by the host platform
+CREEPER_BEGIN milestone=M0 firmware=BIOS
+2026-12-15T16:23:03Z
+Linux 7.3.8-arch1-1
+7a5c9b6c-64aa-47b7-b475-653da559b204
+XFCE_READY settle_seconds=60
+   1280x800      74.99*+
+               total        used        free      shared  buff/cache   available
+Mem:            1957         326        1072          17         712        1630
+Swap:            978           0         978
+SAMPLE index=1 used_mib=326
+               total        used        free      shared  buff/cache   available
+Mem:            1957         324        1072          17         714        1632
+Swap:            978           0         978
+SAMPLE index=2 used_mib=324
+               total        used        free      shared  buff/cache   available
+Mem:            1957         324        1072          17         714        1632
+Swap:            978           0         978
+SAMPLE index=3 used_mib=324
+PEAK used_mib=326 ceiling_mib=500
+Filename				Type		Size		Used		Priority
+/dev/zram0                              partition	1001980		0		100
+UNIT memory_current_bytes
+creeper-baseline.service 4145152
+dbus-broker.service 2981888
+getty@tty1.service 3321856
+systemd-journald.service 8613888
+systemd-logind.service 1966080
+systemd-udevd.service 19197952
+systemd-userdbd.service 3612672
+user@1000.service 11284480
+creeper-baseline.service enabled enabled
+getty@.service           enabled enabled
+systemd-userdbd.socket   enabled enabled
+remote-fs.target         enabled ignored
+Startup finished in 1min 2.710s (kernel) + 2min 9.860s (userspace) = 3min 12.570s 
+multi-user.target reached after 2min 9.829s in userspace.
+48.030s dev-sr0.device
+43.823s dev-loop0.device
+26.898s systemd-tmpfiles-setup.service
+20.959s ldconfig.service
+16.088s systemd-udev-trigger.service
+10.405s dev-mqueue.mount
+10.334s dev-hugepages.mount
+10.243s sys-kernel-debug.mount
+10.117s systemd-tmpfiles-setup-dev-early.service
+ 9.876s sys-kernel-tracing.mount
+ 9.418s systemd-journald.service
+ 9.168s sys-kernel-config.mount
+ 8.888s kmod-static-nodes.service
+ 8.820s sys-fs-fuse-connections.mount
+ 5.454s systemd-journal-catalog-update.service
+ 5.189s systemd-zram-setup@zram0.service
+ 5.046s user@1000.service
+ 4.901s systemd-modules-load.service
+ 4.680s systemd-machine-id-commit.service
+ 4.614s systemd-userdb-load-credentials.service
+ 4.164s systemd-remount-fs.service
+ 3.975s systemd-udev-load-credentials.service
+ 3.797s systemd-vconsole-setup.service
+ 3.411s systemd-udevd.service
+ 3.351s systemd-logind.service
+ 3.081s dev-zram0.swap
+ 2.968s systemd-tmpfiles-setup-dev.service
+ 2.873s systemd-update-utmp.service
+ 2.605s systemd-userdbd.service
+ 2.117s systemd-sysctl.service
+ 1.770s systemd-random-seed.service
+ 1.768s dbus-broker.service
+ 1.720s systemd-journal-flush.service
+ 1.049s tmp.mount
+ 1.004s systemd-update-done.service
+  717ms user-runtime-dir@1000.service
+  675ms systemd-journalctl.socket
+  550ms systemd-sysusers.service
+  457ms systemd-user-sessions.service
+  122ms systemd-sysupdate.socket
+    PID USER       RSS COMMAND
+    555 live     103556 Xorg
+    592 live     49700 xfsettingsd
+    600 live     40396 xfce4-panel
+    581 live     38220 xfwm4
+      1 root     16940 systemd
+    499 live     12488 systemd
+    396 root     11524 systemd-udevd
+    470 root      8280 login
+    609 live      7956 at-spi-bus-laun
+    644 live      7680 at-spi2-registr
+    360 root      7412 systemd-journal
+    461 root      7184 systemd-logind
+    635 live      6756 xfconfd
+    664 live      6328 dconf-service
+    883 root      6076 systemd-userwor
+    893 root      5984 systemd-userwor
+    862 root      5980 systemd-userwor
+    382 root      4744 systemd-userdbd
+    514 live      4696 bash
+    459 dbus      4256 dbus-broker-lau
+    471 root      4232 bash
+    528 live      3896 startx
+    504 live      3852 (sd-pam)
+    585 live      3820 dbus-broker-lau
+    618 live      3800 dbus-broker-lau
+   1080 root      3640 ps
+    460 dbus      3348 dbus-broker
+    587 live      2964 dbus-broker
+    621 live      2868 dbus-broker
+    554 live      2780 xinit
+    479 root      1860 tee
+   1081 root      1744 head
+      2 root         0 kthreadd
+      3 root         0 pool_workqueue_release
+  PID User     Name                          USS      PSS      RSS 
+  555 live     Xorg                        75664    86601   103556 
+  592 live     xfsettingsd                 14804    27667    49700 
+  600 live     xfce4-panel                 11684    20537    40396 
+  581 live     xfwm4                        8860    18103    38220 
+ 1082 root     smem                        15048    15268    18132 
+    1 root     systemd                      4944     7865    16940 
+  396 root     systemd-udevd                3556     4763    11524 
+  470 root     login                        3868     4612     8280 
+  499 live     systemd                      2064     4437    12488 
+  360 root     systemd-journal              1988     2582     7424 
+  504 live     (sd-pam                      1720     1947     3852 
+  461 root     systemd-logind               1216     1933     7184 
+  609 live     at-spi-bus-laun               836     1681     7956 
+  644 live     at-spi2-registr               808     1644     7680 
+  514 live     bash                          960     1538     4696 
+  635 live     xfconfd                       772     1371     6756 
+  664 live     dconf-service                 620     1210     6328 
+  883 root     systemd-userwor               716     1200     6076 
+  862 root     systemd-userwor               720     1192     5980 
+  893 root     systemd-userwor               716     1185     5984 
+  459 dbus     dbus-broker-lau               756     1132     4256 
+  471 root     bash                          536     1089     4232 
+  460 dbus     dbus-broker                   848     1017     3348 
+  382 root     systemd-userdbd               624      950     4744 
+  528 live     startx                        352      908     3896 
+  618 live     dbus-broker-lau               316      703     3800 
+  585 live     dbus-broker-lau               288      686     3820 
+  587 live     dbus-broker                   304      480     2964 
+  554 live     xinit                         244      439     2780 
+  621 live     dbus-broker                   208      384     2868 
+ 1083 root     head                          148      202     1856 
+  479 root     tee                           144      198     1860 
+  UNIT LOAD ACTIVE SUB DESCRIPTION
+
+0 loaded units listed.
+CREEPER_END status=0

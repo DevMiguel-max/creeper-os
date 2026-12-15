@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Use somente após revisar fontes, assinaturas upstream e dependências.
+set -Eeuo pipefail
+umask 022
+(( EUID != 0 && $# == 4 )) || { echo "Uso sem root: sign-bundle FINGERPRINT PARU PROTONUP DEVCONTAINER" >&2; exit 2; }
+key=$1
+shift
+[[ $key =~ ^[[:xdigit:]]{40}$ || $key =~ ^[[:xdigit:]]{64}$ ]] || exit 2
+out=$(mktemp -d "$PWD/creeper-bundle-XXXXXXXX")
+gpg --export "$key" >"$out/publisher.gpg"
+test -s "$out/publisher.gpg"
+for name in paru-bin protonup-qt devcontainer-cli; do
+    [[ -f $1 && $1 == *.pkg.tar.zst && $(pacman -Qqp "$1") == "$name" ]] || { echo "Esperado $name" >&2; exit 2; }
+    target="$out/$name.pkg.tar.zst"
+    cp -- "$1" "$target"
+    gpg --local-user "$key" --output "$target.sig" --detach-sign "$target"
+    gpgv --keyring "$out/publisher.gpg" "$target.sig" "$target"
+    shift
+done
+printf '%s\n' "$out"

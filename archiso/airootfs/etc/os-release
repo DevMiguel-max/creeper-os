@@ -1,0 +1,9 @@
+NAME="Creeper OS"
+PRETTY_NAME="Creeper OS"
+ID=creeper
+ID_LIKE=arch
+BUILD_ID=rolling
+VARIANT="Creeper OS Live"
+VARIANT_ID=live
+ANSI_COLOR="38;2;132;238;155"
+LOGO=creeper-os

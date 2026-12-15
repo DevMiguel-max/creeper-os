@@ -1,0 +1,9 @@
+#!/usr/bin/bash
+set -Eeuo pipefail
+if (( EUID != 0 )); then exec sudo /usr/local/bin/creeper-update "$@"; fi
+[[ $# == 0 && -n ${SUDO_UID:-} ]] || { echo "Execute creeper-update como usuário comum."; exit 2; }
+umask 077
+install -d -m 0700 /var/log/creeper
+log=$(mktemp "/var/log/creeper/update-$(date -u +%Y%m%dT%H%M%S)-XXXXXX")
+echo "Creeper OS · log $log"
+/usr/local/bin/creeper update 2>&1 | tee -a "$log"

@@ -1,0 +1,92 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+export LC_ALL=C
+milestone=${1:-M0}
+user=${2:-live}
+[[ $EUID == 0 && $milestone =~ ^M[0-7]$ ]] || { echo "Uso como root: creeper-measure M0..M7 usuário" >&2; exit 2; }
+uid=$(id -u -- "$user")
+((uid >= 1000)) || exit 2
+home=$(getent passwd "$uid" | cut -d: -f6)
+firmware=BIOS
+[[ ! -d /sys/firmware/efi ]] || firmware=UEFI
+log="/run/creeper-$milestone-$firmware.log"
+umask 022
+if [[ -c /dev/ttyS0 ]] && systemd-detect-virt --vm --quiet; then
+    exec > >(tee "$log" /dev/ttyS0) 2>&1
+else
+    exec > >(tee "$log") 2>&1
+fi
+finish() {
+    local rc=$?
+    trap - EXIT
+    echo "CREEPER_END status=$rc"
+    if [[ $rc != 0 ]]; then echo "Medição reprovada ou incompleta. Investigue antes de ampliar o perfil."; fi
+    exec 1>&- 2>&-
+    wait || :
+    exit "$rc"
+}
+trap finish EXIT
+echo "CREEPER_BEGIN milestone=$milestone firmware=$firmware"
+date -u +%FT%TZ
+uname -sr
+cat /proc/sys/kernel/random/boot_id
+as_user() {
+    runuser -u "$user" -- env DISPLAY=:0 XAUTHORITY="$home/.Xauthority" XDG_RUNTIME_DIR="/run/user/$uid" "$@"
+}
+ready() {
+    pgrep -u "$uid" -x xfwm4 >/dev/null &&
+    pgrep -u "$uid" -x xfsettingsd >/dev/null &&
+    pgrep -u "$uid" -x xfce4-panel >/dev/null &&
+    as_user xprop -root _NET_SUPPORTING_WM_CHECK | grep -q 'window id # 0x' &&
+    as_user xdotool search --onlyvisible --class xfce4-panel >/dev/null
+}
+diagnose() {
+    systemd-analyze time || :
+    systemd-analyze blame --no-pager | head -40 || :
+    ps -eo pid,user,rss,comm --sort=-rss | head -35 || :
+    smem -r -s pss -c 'pid user name uss pss rss' | head -35 || :
+    systemctl --failed --no-pager || :
+}
+for ((i=0;i<180;i++)); do
+    if ready; then break; fi
+    sleep 2
+done
+if ! ready; then
+    echo 'ERROR desktop'
+    diagnose
+    tail -40 "$home/.local/share/xorg/Xorg.0.log" || :
+    exit 2
+fi
+echo 'XFCE_READY settle_seconds=60'
+as_user xrandr --current | grep -F '*' || :
+sleep 60
+peak=0
+status=0
+for sample in 1 2 3; do
+    if ! ready || pgrep -u "$uid" -f '^([^ ]*/)?xfce4-terminal( |$)' >/dev/null; then
+        echo "ERROR desktop alterado"
+        diagnose
+        exit 2
+    fi
+    result=$(free -m)
+    echo "$result"
+    used=$(awk '$1=="Mem:" {print $3}' <<<"$result")
+    [[ $used =~ ^[0-9]+$ ]] || exit 2
+    echo "SAMPLE index=$sample used_mib=$used"
+    if ((used > peak)); then peak=$used; fi
+    if ((sample < 3)); then sleep 5; fi
+done
+echo "PEAK used_mib=$peak ceiling_mib=500"
+if ((peak >= 500)); then status=1; fi
+cat /proc/swaps
+if ! awk 'NR>1 && $1!="/dev/zram0" {bad=1} END {exit (NR!=2 || bad)}' /proc/swaps; then
+    echo 'ERROR swap'
+    status=1
+fi
+echo 'UNIT memory_current_bytes'
+while read -r unit; do
+    echo "$unit $(systemctl show -p MemoryCurrent --value "$unit")"
+done < <(systemctl list-units --type=service --state=running --no-legend --plain --no-pager | awk '{print $1}')
+systemctl list-unit-files --state=enabled --no-legend --no-pager
+diagnose
+exit "$status"

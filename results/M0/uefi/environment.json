@@ -1,0 +1,13 @@
+{
+  "iso": "creeper-os-m0-2026.12.15-x86_64.iso",
+  "sha256": "6ddc94a4222e1037e16eecdf6861fa837243dabd2ee38e254a9c04fdb3bdbe06",
+  "ram_mib": 2048,
+  "firmware": "UEFI",
+  "accelerator": "tcg",
+  "icount": null,
+  "cpu": "max",
+  "vcpus": 2,
+  "vga": "std",
+  "qemu": "QEMU emulator version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)",
+  "ovmf_sha256": "624e06de18b4fa535e90db7160d00d3d07d206422b89999bf1e27d920264e4e0"
+}

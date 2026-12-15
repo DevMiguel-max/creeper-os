@@ -1,0 +1,15 @@
+[Unit]
+Description=Medição pós-login do Creeper OS
+After=getty@tty1.service
+ConditionPathExists=/run/archiso
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/creeper-measure M0 live
+Restart=no
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/run
+
+[Install]
+WantedBy=multi-user.target

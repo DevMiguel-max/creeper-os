@@ -1,0 +1,6 @@
+#!/usr/bin/bash
+set -eu
+if (( EUID != 0 )) && [[ ${1:-} == profile && $# -ge 2 && " $* " != *" --preview "* ]]; then
+    exec sudo /usr/local/bin/creeper "$@"
+fi
+exec /usr/bin/python3 -I /usr/local/lib/creeper/lib/launcher.py creeper "$@"

@@ -1,0 +1,49 @@
+# Creeper OS
+
+![Welcome to Creeper OS](archiso/airootfs/usr/local/share/creeper/serra.png)
+
+## M0 · Live x86_64
+
+**Aprovado no QEMU TCG com 2 GiB, duas vCPUs e VGA padrão.** [Resultados por serviço](results/M0/README.md) e [registro da construção](results/M0/BUILD.md).
+
+| Boot | 60 s | 65 s | 70 s | Pico de RAM |
+|---|---:|---:|---:|---:|
+| [SeaBIOS](results/M0/bios/desktop.png) | 326 | 324 | 324 | **326 MiB** |
+| [OVMF UEFI](results/M0/uefi/desktop.png) | 319 | 316 | 316 | **319 MiB** |
+
+O limite é de 500 MiB conforme `free -m`. As duas sessões usaram apenas zram para swap. [Welcome no boot](results/M0/uefi/welcome.png) e [terminal](results/M0/bios/terminal.png).
+
+**M1–M7 estão em desenvolvimento.** Os [scripts experimentais](development/README.md) ficam separados da imagem testada. As medições acima valem apenas para o M0.
+
+O M0 é uma imagem de teste de XFCE mínimo em Arch Linux. Inicia por BIOS ou UEFI sem Secure Boot. O live usa uma sessão temporária, sem acesso administrativo por senha e sem instalador, e não grava em discos locais. Não há persistência. Mantenha a mídia conectada até desligar.
+
+Para abrir o terminal, use Ctrl+Alt+T. Para o menu, Win+Espaço. Win+R abre o lançador, Win+D alterna a exibição da área de trabalho, Win+setas encaixam a janela e Alt+F4 fecha. Para medir RAM, não interaja até a coleta terminar. O resultado fica em `/run/creeper-M0-BIOS.log` ou `/run/creeper-M0-UEFI.log`.
+
+## Como reproduzir
+
+Em Arch atualizado, instale as dependências descritas no [guia de operação](docs/OPERACAO.md) e execute na raiz do projeto.
+
+```bash
+python3 -B -m unittest discover -s tests -v
+sudo ./scripts/build
+```
+
+O script gera um diretório novo em `out/`, calcula o hash e verifica o catálogo híbrido, as entradas de boot, o manifesto e o SHA-512 do EROFS. Para testar no QEMU use o caminho da ISO gerada e diretórios novos.
+
+```bash
+iso=out/iso-XXXXXXXX/creeper-os-m0-AAAA.MM.DD-x86_64.iso
+./scripts/verify-boot.py "$iso" BIOS results/novo/bios --keyboard
+./scripts/verify-boot.py "$iso" UEFI results/novo/uefi
+./scripts/report.py results/novo
+```
+
+## Documentação
+
+- [PRD, fases do MVP, limites e critérios de aceite](docs/PRD.md)
+- [Arquitetura do live e contratos do sistema instalado](docs/ARQUITETURA.md)
+- [Identidade visual e “Welcome to Creeper OS”](docs/IDENTIDADE.md)
+- [Construção, QEMU, USB e disco descartável](docs/OPERACAO.md)
+- [Checklist de validação](docs/VALIDACAO.md)
+- [Registro do M0](results/M0/README.md)
+
+O código-fonte inclui o perfil archiso, os scripts, a arte, os testes e os registros. A ISO é um artefato separado. Para refazer o pacote de fontes em Linux, use `./scripts/package-source`. Extraia com `tar -xzf creeper-os-fontes.tar.gz` em um sistema de arquivos que preserve os links simbólicos.

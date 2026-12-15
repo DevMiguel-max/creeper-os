@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""Cria um perfil separado. Nunca escreve no archiso de referência."""
+import argparse
+from pathlib import Path
+import shutil
+import sys
+import subprocess
+import tempfile
+
+here = Path(__file__).resolve().parent
+sys.path.insert(0, str(here / 'lib'))
+import common as c
+
+def prepare(bundle=None):
+    out = here.parent / "out"
+    out.mkdir(exist_ok=True)
+    dest = Path(tempfile.mkdtemp(prefix="profile-lab-", dir=out))
+    shutil.copytree(here.parent / "archiso", dest, symlinks=True, dirs_exist_ok=True)
+    root = dest / "airootfs"
+    local = root / "usr/local"
+    app = local / "lib/creeper"
+    for name in ("lib", "profiles"):
+        shutil.copytree(here/name, app/name, ignore=shutil.ignore_patterns("__pycache__"))
+    if bundle:
+        c.BUNDLE = bundle.resolve()
+        (app/"bundle").mkdir()
+        shutil.copyfile(bundle/"publisher.gpg", app/"bundle/publisher.gpg")
+        for name in c.THIRD.values():
+            file = c.package(name)
+            for src in (file, Path(str(file)+".sig")):
+                shutil.copyfile(src, app/"bundle"/src.name)
+        # O live contém apenas o binário do auxiliar verificado. O alvo usa o pacote completo.
+        paru = c.package(c.THIRD["base"])
+        binary = subprocess.check_output(["bsdtar", "-xOf", paru, "usr/bin/paru"])
+        if not binary.startswith(b"\x7fELF"):
+            raise ValueError("Esperado binário paru em usr/bin/paru")
+        (local/"bin/paru").write_bytes(binary)
+        (local/"bin/paru").chmod(0o755)
+    packages = dest / "packages.x86_64"
+    packages.write_text(packages.read_text() + (here/"profiles/live.packages").read_text())
+    profile = dest / "profiledef.sh"
+    script = profile.read_text().replace("creeper-os-m0", "creeper-os-lab").replace("M0 XFCE", "LAB XFCE").replace("CREEPER_", "CRLAB_")
+    if bundle:
+        script += 'file_permissions["/usr/local/bin/paru"]="0:0:755"\n'
+    for src in sorted((here/"bin").glob("creeper*")):
+        shutil.copy(src, local/"bin"/src.name)
+        script += f'file_permissions["/usr/local/bin/{src.name}"]="0:0:755"\n'
+    sudo = root/"etc/sudoers.d/creeper-live"
+    sudo.parent.mkdir(exist_ok=True)
+    sudo.write_text("live ALL=(root) NOPASSWD: /usr/local/bin/creeper-install, /usr/local/bin/creeper-rollback, /usr/bin/nmtui\n")
+    script += 'file_permissions["/etc/sudoers.d/creeper-live"]="0:0:440"\n'
+    profile.write_text(script)
+    system = root/"etc/systemd/system"
+    (system/"multi-user.target.wants/NetworkManager.service").symlink_to("/usr/lib/systemd/system/NetworkManager.service")
+    svc = system/"creeper-baseline.service"
+    svc.write_text(svc.read_text().replace("M0 live", "M1 live"))
+    menu = root/"usr/share/applications"
+    menu.mkdir(parents=True, exist_ok=True)
+    for name, title, command in [("install","Instalar Creeper OS","creeper-install --gui"),
+                                 ("tools","Creeper Tools","creeper-tools")]:
+        (menu/f"creeper-{name}.desktop").write_text(
+            f"[Desktop Entry]\nType=Application\nName={title}\nIcon=creeper-os\nTerminal=true\nExec={command}\nCategories=System;\n")
+    print(dest)
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    g = p.add_mutually_exclusive_group(required=True)
+    g.add_argument("--bundle", type=Path, help="Pacotes assinados e chave de publicação")
+    g.add_argument("--layout-only", action="store_true", help="Inspeção sem os pacotes locais")
+    prepare(p.parse_args().bundle)

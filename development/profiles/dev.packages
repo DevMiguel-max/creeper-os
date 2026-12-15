@@ -1,0 +1,14 @@
+docker
+distrobox
+docker-compose
+libvirt
+virt-manager
+qemu-full
+code
+github-cli
+zsh
+starship
+mise
+direnv
+tmux
+lazygit

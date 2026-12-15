@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Tar preserva os links simbólicos e as permissões do perfil.
+set -Eeuo pipefail
+root=$(cd -- "$(dirname -- "$0")/.." && pwd -P)
+cd "$root"
+mkdir -p out
+archive="$root/out/creeper-os-fontes.tar.gz"
+files=(.gitignore .shellcheckrc README.md archiso docs scripts tests results)
+if [[ -d development ]]; then files+=(development); fi
+python3 -B -m unittest discover -s tests
+tar --exclude='__pycache__' --exclude='*.pyc' --sort=name --owner=0 --group=0 \
+    --transform='flags=r;s,^,creeper-os/,' -czf "$archive" "${files[@]}"
+tar -tzf "$archive" >/dev/null
+cd out
+sha256sum creeper-os-fontes.tar.gz >fontes.sha256
+echo "$archive"

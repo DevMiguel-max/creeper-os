@@ -1,0 +1,29 @@
+#!/usr/bin/bash
+# Ativa o mesmo medidor do M0 somente nos boots de qualificação do alvo.
+set -Eeuo pipefail
+(( EUID == 0 )) || { echo "Use sudo creeper-qualify M2..M7 usuário, ou sudo creeper-qualify off"; exit 2; }
+[[ ! -d /run/archiso && -f /var/lib/creeper/profile.json ]] || exit 2
+file=/etc/systemd/system/creeper-qualify.service
+if [[ ${1:-} == off ]]; then
+    systemctl disable --now creeper-qualify.service
+    exit
+fi
+[[ $# == 2 && $1 =~ ^M[2-7]$ && $2 =~ ^[a-z_][a-z0-9_-]*$ ]] || exit 2
+(( $(id -u -- "$2") >= 1000 )) || exit 2
+cat >"$file" <<UNIT
+[Unit]
+Description=Creeper OS $1
+After=getty@tty1.service
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/creeper-measure $1 $2
+Restart=no
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/run
+[Install]
+WantedBy=multi-user.target
+UNIT
+systemctl daemon-reload
+systemctl enable creeper-qualify.service
+echo "Reinicie e faça login sem abrir outros aplicativos. A coleta leva cerca de 70 s após o painel."

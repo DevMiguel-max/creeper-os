@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfce4-terminal" version="1.0">
+  <property name="title-initial" type="string" value="Creeper OS"/>
+  <property name="misc-menubar-default" type="bool" value="false"/>
+  <property name="color-background" type="string" value="#0c1b1d"/>
+  <property name="color-foreground" type="string" value="#e3f7e9"/>
+  <property name="color-cursor" type="string" value="#84ee9b"/>
+  <property name="font-name" type="string" value="DejaVu Sans Mono 10"/>
+</channel>

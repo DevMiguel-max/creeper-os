@@ -1,0 +1,7 @@
+out/
+.mirror/
+__pycache__/
+*.qcow2
+*.raw
+*.iso
+creeper-bundle-*/

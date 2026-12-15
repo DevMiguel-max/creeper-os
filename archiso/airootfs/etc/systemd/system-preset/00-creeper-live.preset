@@ -1,0 +1,5 @@
+# Exclusivo da ISO. Preservar links explícitos e unidades estáticas.
+enable getty@.service
+enable creeper-baseline.service
+enable systemd-userdbd.socket
+ignore *
