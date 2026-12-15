@@ -19,7 +19,9 @@ Marcar apenas com evidência do artefato testado. Nova ISO exige nova série. Os
 
 Usar discos virtuais dedicados. Reiniciar sem a mídia após cada instalação. Separar evidências por versão, firmware e perfil. Em todo item que exigir R, rejeitar pico de 500 MiB ou superior.
 
-- [ ] M1 · Conferir áudio, conexão, reinício, auxiliar AUR sem root, identidade e R.
+- [x] M1 · Verificar boas-vindas, XFCE e [R em BIOS e UEFI](../results/M1/README.md). Confirmar apenas zram, NetworkManager ativo, sockets PipeWire e consulta local pelo paru sem root.
+- [x] M1 · Conferir [boot direto, terminal, Win+W, Win+N, DHCP e detecção de HDA](../results/M1/BUILD.md) em QEMU sem porta serial com rede isolada.
+- [ ] M1 · Confirmar reinício, áudio na primeira reprodução, acesso externo à rede e boot no VirtualBox.
 - [ ] M2 · Verificar se o instalador recusa a mídia live e um disco montado. Cancelar em CLI e GUI. Comparar a tabela de partições antes e depois usando `sfdisk --dump` no disco de teste inicializado.
 - [ ] M2 · Testar instalação completa de Gamer e Dev nos dois firmwares. Conferir usuário, senha e ausência do autologin. Confirmar GRUB BIOS em MBR e UEFI com ESP. Rodar `findmnt -no SOURCE,FSTYPE,OPTIONS /`, `btrfs subvolume show /.snapshots`, `snapper -c root list` e `swapon --show`. Executar R no alvo.
 - [ ] M3 · Gravar um arquivo sentinela em /etc e outro em /home. Registrar `pacman -Q`, `uname -r`, estado do boot e do perfil. Rodar `creeper-update` em uma VM com atualização disponível. Verificar snapshot, log e retorno. Simular falha de AUR. Garantir que uma falha de snapshot impede o pacman.

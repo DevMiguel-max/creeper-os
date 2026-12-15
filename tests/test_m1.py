@@ -1,8 +1,10 @@
 from pathlib import Path
+import json
 import runpy
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 import xml.etree.ElementTree as ET
 import test_m0
 
@@ -55,3 +57,48 @@ class LiveM1(unittest.TestCase):
         for required in ("WELCOME_VISIBLE", "paru v2.2.1", "SESSION_CHECK OK"):
             with self.assertRaises(ValueError):
                 test_m0.VERIFY(raw.replace(required, ""), "BIOS", "M1")
+
+
+class ReleaseM1(unittest.TestCase):
+    def setUp(self):
+        self.publisher = runpy.run_path(str(ROOT/"scripts/publish-m1"))
+        self.sums = self.publisher["expected"](self.publisher["SUMS"])
+        self.release = {"tag_name": "v0.2.0-m1", "assets": [
+            {"name": name, "digest": "sha256:"+digest, "state": "uploaded"}
+            for name, digest in self.sums.items()
+        ]}
+
+    def test_detect_partial_upload(self):
+        missing = self.publisher["missing"]
+        self.assertEqual(missing(self.release, self.sums), [])
+        self.release["assets"].pop(0)
+        self.assertEqual(missing(self.release, self.sums), ["SHA256SUMS"])
+
+    def test_reject_wrong_or_unfinished_asset(self):
+        for change in ({"state": "starter"}, {"digest": None}, {"digest": "sha256:"+"0"*64}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                asset = self.release["assets"][1] | change
+                self.publisher["missing"](self.release | {"assets": [asset]}, self.sums)
+
+    def test_reject_wrong_tag(self):
+        with self.assertRaises(ValueError):
+            self.publisher["missing"](self.release | {"tag_name": "v0.1.0-m0"}, self.sums)
+
+    def test_published_assets_are_read_only(self):
+        main = self.publisher["main"]
+        release = self.release | {"assets": [], "draft": False, "prerelease": True}
+        with patch.dict(main.__globals__, gh=lambda *args: "12" if "--paginate" in args else json.dumps(release)):
+            with self.assertRaisesRegex(ValueError, "rascunho"):
+                main(ROOT)
+
+    def test_refuse_corrupt_local_iso_before_upload(self):
+        main = self.publisher["main"]
+        release = self.release | {"assets": [], "draft": True, "prerelease": True}
+        def read_only(*args):
+            self.assertEqual(args[0], "api")
+            return "12" if "--paginate" in args else json.dumps(release)
+        with tempfile.TemporaryDirectory() as folder, patch.dict(main.__globals__, gh=read_only):
+            iso = next(name for name in self.sums if name.endswith(".iso"))
+            (Path(folder)/iso).write_bytes(b"incomplete")
+            with self.assertRaisesRegex(ValueError, "local divergente"):
+                main(Path(folder))

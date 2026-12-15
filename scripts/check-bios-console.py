@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Captura o boot em SeaBIOS sem porta serial, rede ou disco rígido."""
+"""Captura o boot em SeaBIOS sem porta serial ou disco rígido. Rede opcional isolada."""
 import argparse
 import hashlib
 import json
@@ -11,7 +11,7 @@ import time
 qemu = runpy.run_path(str(Path(__file__).with_name("verify-boot.py")))
 
 
-def interact(guest, folder):
+def interact(guest, folder, reboot):
     def press(chord):
         keys = [{"type": "qcode", "data": key} for key in chord.split("-")]
         qemu["qmp"](guest, "send-key", keys=keys, **{"hold-time": 60})
@@ -40,10 +40,23 @@ def interact(guest, folder):
     capture("playback", 21)
     enter("wpctl status")
     capture("pipewire", 5)
+    # O primeiro cliente ALSA pode ter aberto antes de o WirePlumber
+    # publicar a saída HDA. Guardar as duas tentativas separadamente.
+    enter("clear")
+    enter("speaker-test -t sine -c 2 -l 1")
+    capture("playback-ready", 23)
     press("alt-f4")
     time.sleep(2)
     press("meta_l-n")
     capture("network", 12)
+    if reboot:
+        press("alt-f4")
+        time.sleep(3)
+        press("ctrl-alt-t")
+        time.sleep(12)
+        enter("systemctl reboot")
+        for seconds, delay in [(5, 5), (18, 13), (40, 22), (80, 40), (130, 50), (180, 50)]:
+            capture(f"reboot-{seconds:03}", delay)
 
 
 def main():
@@ -53,7 +66,10 @@ def main():
     parser.add_argument("--seconds", type=int, default=180)
     parser.add_argument("--vga", choices=["std", "vmware"], default="std")
     parser.add_argument("--interactive", action="store_true", help="Testar atalhos, rede isolada e HDA após o boot")
+    parser.add_argument("--reboot", action="store_true", help="Reiniciar o live pela sessão de teste")
     args = parser.parse_args()
+    if args.reboot and not args.interactive:
+        parser.error("--reboot exige --interactive")
     if args.interactive and args.seconds < 180:
         parser.error("Aguarde ao menos 180 s antes da interação")
     folder = args.folder.resolve()
@@ -61,6 +77,8 @@ def main():
     flags = ["-machine", "pc", "-accel", "tcg", "-cpu", "max", "-smp", "2", "-m", "2048",
              "-vga", args.vga, "-nic", "none", "-display", "none", "-serial", "none",
              "-no-reboot", "-boot", "order=d", "-qmp", "stdio", "-cdrom", args.iso.name]
+    if args.reboot:
+        flags.remove("-no-reboot")
     if args.interactive:
         flags[flags.index("-nic")+1] = "user,model=virtio-net-pci,restrict=on"
         flags[0:0] = ["-audiodev", "none,id=silent", "-device", "intel-hda",
@@ -81,7 +99,7 @@ def main():
             time.sleep(max(0, start + when - time.monotonic()))
             qemu["screenshot"](guest, folder, f"t{when:03}")
         if args.interactive:
-            interact(guest, folder)
+            interact(guest, folder, args.reboot)
     print("Inspecione as capturas em", folder, "antes de aprovar. Este teste não mede RAM.")
 
 

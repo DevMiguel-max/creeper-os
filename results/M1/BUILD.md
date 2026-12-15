@@ -22,3 +22,9 @@ O protocolo mede a base após o fechamento das boas-vindas. Só então o coletor
 - A sessão não inclui RTKit. O PipeWire avisou que não recebeu permissões de tempo real. A reprodução em baixa latência e o desempenho em jogos precisam de medição própria.
 
 Em um [terceiro boot com dispositivos](devices/serial.log) a mesma ISO registrou 348, 346 e 346 MiB em BIOS. O estado da rede ficou em `connected (site only)` com a rede externa bloqueada. O QEMU usou rede virtio com DHCP e uma placa HDA emulada. Essa série não participa da comparação sem rede. O teste do servidor PipeWire sozinho não comprova a existência de uma saída de áudio.
+
+## Uso interativo sem porta serial
+
+O [ensaio em SeaBIOS](sem-serial/environment.json) começou sem enviar teclas, com vídeo SVGA virtual, 2 GiB, rede isolada e HDA. A [área de trabalho](sem-serial/t180.png) apareceu sem intervenção no boot. Win+W [reabriu as boas-vindas](sem-serial/welcome-manual.png), Esc fechou a janela e Ctrl+Alt+T [abriu o terminal](sem-serial/terminal.png). Win+N [abriu o nmtui](sem-serial/network.png). O [terminal](sem-serial/hardware.png) mostrou o IPv4 10.0.2.15/24 e uma saída Intel HDA. O modelo de vídeo do QEMU foi `vmware`. A máquina de teste não executou VirtualBox.
+
+O [primeiro speaker-test](sem-serial/playback.png) falhou ao configurar o dispositivo padrão. A consulta [wpctl status](sem-serial/pipewire.png) seguinte mostrou a saída analógica estéreo. O QEMU descarta a saída de som com `-audiodev none`, portanto o teste só permite avaliar a sessão de software, sem confirmação auditiva.

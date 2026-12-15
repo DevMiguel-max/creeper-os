@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""Confere os anexos do M1 e pode completar o rascunho sem substituir arquivos."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+REPO = "DevMiguel-max/creeper-os"
+TAG = "v0.2.0-m1"
+SUMS = Path(__file__).resolve().parents[1]/"results/M1/SHA256SUMS"
+
+
+def expected(manifest):
+    text = manifest.read_bytes()
+    match = re.fullmatch(rb"([0-9a-f]{64})  (creeper-os-m1-[0-9.]+-x86_64\.iso)\n", text)
+    if not match:
+        raise ValueError("Manifesto M1 inválido")
+    digest, name = (field.decode() for field in match.groups())
+    return {"SHA256SUMS": hashlib.sha256(text).hexdigest(), name: digest}
+
+
+def missing(release, sums):
+    if release.get("tag_name") != TAG:
+        raise ValueError("Tag incorreta")
+    pending = sums.copy()
+    for asset in release["assets"]:
+        name = asset["name"]
+        if name in sums:
+            if (name not in pending or asset["state"] != "uploaded"
+                    or asset.get("digest") != "sha256:"+pending[name]):
+                raise ValueError(f"Não foi possível confirmar o anexo {name}. Nenhum arquivo será substituído.")
+            del pending[name]
+    return list(pending)
+
+
+def gh(*args):
+    return subprocess.check_output(["gh", *args], text=True).strip()
+
+
+def main(folder):
+    sums = expected(SUMS)
+    # O campo digest pode não aparecer em 'gh release view' em versões antigas.
+    endpoint = f"repos/{REPO}/releases"
+    rid = gh("api", "--paginate", endpoint, "--jq", f'.[] | select(.tag_name=="{TAG}") | .id')
+    if not rid.isdecimal():
+        raise ValueError("Release não encontrada ou ambígua. Verifique a conta ativa no gh.")
+    release = json.loads(gh("api", f"{endpoint}/{rid}"))
+    pending = missing(release, sums)
+    if pending and folder is not None:
+        if not release["draft"] or not release["prerelease"]:
+            raise ValueError("Envio permitido somente para o rascunho da pré-release M1")
+        files = [SUMS if name == SUMS.name else folder.resolve()/name for name in pending]
+        for path in files:
+            with path.open("rb") as f:
+                if hashlib.file_digest(f, "sha256").hexdigest() != sums[path.name]:
+                    raise ValueError(f"SHA-256 local divergente em {path.name}")
+        for path in files:
+            gh("release", "upload", TAG, str(path), "--repo", REPO)
+        release = json.loads(gh("api", f"{endpoint}/{rid}"))
+        pending = missing(release, sums)
+    if pending:
+        raise ValueError("Anexos pendentes no GitHub — " + ", ".join(pending))
+    print("SHA-256 dos dois anexos confirmado.", release["html_url"])
+    if release["draft"]:
+        print("Rascunho pronto para revisão e publicação.")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--upload", type=Path, metavar="PASTA", help="Anexar arquivos ausentes a partir da pasta da ISO")
+    try:
+        main(parser.parse_args().upload)
+    except (ValueError, OSError, subprocess.CalledProcessError) as error:
+        sys.exit(str(error))
