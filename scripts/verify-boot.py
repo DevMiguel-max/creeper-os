@@ -60,8 +60,8 @@ def ovmf():
 
 
 @contextmanager
-def guest(cmd, errors):
-    with sp.Popen(cmd, stdin=sp.PIPE, stdout=sp.PIPE, bufsize=0, stderr=errors) as proc:
+def guest(cmd, errors, cwd=None):
+    with sp.Popen(cmd, stdin=sp.PIPE, stdout=sp.PIPE, bufsize=0, stderr=errors, cwd=cwd) as proc:
         try:
             yield proc
         finally:

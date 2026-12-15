@@ -15,6 +15,8 @@ O M1 inicia direto em BIOS, mantém GRUB em UEFI sem Secure Boot e recebe você 
 
 Os dois boots ficaram abaixo de 500 MiB após o fechamento das boas-vindas. A coleta precede o teste de áudio e a abertura de aplicativos. Para gerar o M1, use `sudo ./scripts/build M1`. No VirtualBox, desligue completamente a VM e substitua o disco óptico antigo antes de iniciar a nova ISO.
 
+O [teste de reinício e áudio](results/M1/BUILD.md) confirmou o retorno ao XFCE e sinal nos dois canais de áudio virtual. A primeira reprodução falhou em uma sessão. Se houver silêncio, confira a saída com `wpctl status` e tente novamente. A validação no VirtualBox permanece pendente.
+
 ## M0.1 · Correção do boot BIOS
 
 O [M0.1](results/M0.1/BUILD.md) entra diretamente no kernel em BIOS. Foi testado com e sem porta serial em QEMU. A [nova série](results/M0.1/README.md) registrou picos de 330 MiB em BIOS e 324 MiB em UEFI. No VirtualBox, desligue a VM antes de trocar o disco óptico e evite restaurar uma sessão salva do menu antigo. [Instruções](docs/OPERACAO.md).

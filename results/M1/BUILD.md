@@ -28,3 +28,13 @@ Em um [terceiro boot com dispositivos](devices/serial.log) a mesma ISO registrou
 O [ensaio em SeaBIOS](sem-serial/environment.json) começou sem enviar teclas, com vídeo SVGA virtual, 2 GiB, rede isolada e HDA. A [área de trabalho](sem-serial/t180.png) apareceu sem intervenção no boot. Win+W [reabriu as boas-vindas](sem-serial/welcome-manual.png), Esc fechou a janela e Ctrl+Alt+T [abriu o terminal](sem-serial/terminal.png). Win+N [abriu o nmtui](sem-serial/network.png). O [terminal](sem-serial/hardware.png) mostrou o IPv4 10.0.2.15/24 e uma saída Intel HDA. O modelo de vídeo do QEMU foi `vmware`. A máquina de teste não executou VirtualBox.
 
 O [primeiro speaker-test](sem-serial/playback.png) falhou ao configurar o dispositivo padrão. A consulta [wpctl status](sem-serial/pipewire.png) seguinte mostrou a saída analógica estéreo. O QEMU descarta a saída de som com `-audiodev none`, portanto o teste só permite avaliar a sessão de software, sem confirmação auditiva.
+
+Em outra sessão, com a [mesma ISO](reinicio/environment.json), o [primeiro ensaio](reinicio/playback.png) e a [repetição após wpctl](reinicio/playback-ready.png) completaram os dois canais. A falha anterior foi intermitente. Se ocorrer silêncio na primeira tentativa, use `wpctl status` para conferir a presença da saída em *Sinks* e repita `speaker-test -t sine -c 2 -l 1` com o volume baixo. Não foi possível atribuir a falha inicial a um componente específico.
+
+No mesmo teste de reinício, o comando `systemctl reboot` foi enviado pelo terminal da sessão live. O [SeaBIOS iniciou o kernel pela unidade óptica](reinicio/reboot-018.png) novamente, sem o menu do M0. A [área de trabalho voltou](reinicio/reboot-130.png) sem pressionar teclas no segundo boot.
+
+## Sinal de áudio
+
+Em nova VM com HDA e sem rede, o QEMU gravou a saída virtual em WAV. A [medição prévia](audio/serial.log) registrou 348, 349 e 349 MiB. O [speaker-test](audio/stereo.png) enviou tons separados de 440 Hz com buffer de 100 ms. O [analisador](../../scripts/check-audio.py) detectou o tom em [29 janelas de 100 ms à esquerda e 27 à direita](audio/signal.json). O arquivo WAV da execução fica no host de teste. Use o [procedimento do M1](../../docs/M1.md) para gerar uma gravação nova.
+
+O [pw-play](audio/pw-play.png) também terminou sem mensagem de erro. O [journal do PipeWire](audio/journal.png) registrou os avisos de RTKit descritos acima. O [log do QEMU](audio/qemu.log) registra que o dispositivo virtual não oferece captura do microfone. O teste verifica apenas a saída virtual. A primeira reprodução em hardware físico e no VirtualBox continua pendente.

@@ -21,7 +21,8 @@ Usar discos virtuais dedicados. Reiniciar sem a mídia após cada instalação. 
 
 - [x] M1 · Verificar boas-vindas, XFCE e [R em BIOS e UEFI](../results/M1/README.md). Confirmar apenas zram, NetworkManager ativo, sockets PipeWire e consulta local pelo paru sem root.
 - [x] M1 · Conferir [boot direto, terminal, Win+W, Win+N, DHCP e detecção de HDA](../results/M1/BUILD.md) em QEMU sem porta serial com rede isolada.
-- [ ] M1 · Confirmar reinício, áudio na primeira reprodução, acesso externo à rede e boot no VirtualBox.
+- [x] M1 · [Reiniciar o live em SeaBIOS](../results/M1/reinicio/reboot-130.png) e [medir os tons nos dois canais](../results/M1/audio/signal.json) da HDA virtual em ensaio separado.
+- [ ] M1 · Investigar a falha intermitente na primeira reprodução. Verificar áudio físico, acesso externo à rede e boot no VirtualBox.
 - [ ] M2 · Verificar se o instalador recusa a mídia live e um disco montado. Cancelar em CLI e GUI. Comparar a tabela de partições antes e depois usando `sfdisk --dump` no disco de teste inicializado.
 - [ ] M2 · Testar instalação completa de Gamer e Dev nos dois firmwares. Conferir usuário, senha e ausência do autologin. Confirmar GRUB BIOS em MBR e UEFI com ESP. Rodar `findmnt -no SOURCE,FSTYPE,OPTIONS /`, `btrfs subvolume show /.snapshots`, `snapper -c root list` e `swapon --show`. Executar R no alvo.
 - [ ] M3 · Gravar um arquivo sentinela em /etc e outro em /home. Registrar `pacman -Q`, `uname -r`, estado do boot e do perfil. Rodar `creeper-update` em uma VM com atualização disponível. Verificar snapshot, log e retorno. Simular falha de AUR. Garantir que uma falha de snapshot impede o pacman.

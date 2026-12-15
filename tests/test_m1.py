@@ -102,3 +102,26 @@ class ReleaseM1(unittest.TestCase):
             (Path(folder)/iso).write_bytes(b"incomplete")
             with self.assertRaisesRegex(ValueError, "local divergente"):
                 main(Path(folder))
+
+
+class AudioM1(unittest.TestCase):
+    def test_stereo_tones(self):
+        import math
+        import struct
+        import wave
+
+        analyze = runpy.run_path(str(ROOT/"scripts/check-audio.py"))["analyze"]
+        with tempfile.TemporaryDirectory() as tmp:
+            recording = Path(tmp)/"test.wav"
+            for frequency, channels, expected in [
+                    (440, (0, 1), [5, 5]), (440, (0,), [5, 0]), (250, (0, 1), [0, 0])]:
+                with self.subTest(frequency=frequency, channels=channels):
+                    with wave.open(str(recording), "wb") as wav:
+                        wav.setparams((2, 2, 44100, 0, "NONE", ""))
+                        frames = bytearray()
+                        for channel in channels:
+                            for n in range(22050):
+                                sample = int(4000*math.sin(2*math.pi*frequency*n/44100))
+                                frames += struct.pack("<hh", sample if not channel else 0, sample if channel else 0)
+                        wav.writeframes(frames)
+                    self.assertEqual(analyze(recording)["tone_windows_lr"], expected)

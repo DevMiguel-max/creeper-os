@@ -1,0 +1,13 @@
+{
+  "rate_hz": 44100,
+  "frames": 768230,
+  "peaks": [
+    23708,
+    23708
+  ],
+  "tone_windows_lr": [
+    29,
+    27
+  ],
+  "wav_sha256": "6e2b837945c8d7aa91f99eb5bda1c55cdcabf5e6352eeb6813374749fe5fa6de"
+}
