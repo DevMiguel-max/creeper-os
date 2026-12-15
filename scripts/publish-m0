@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+cd "${1:-$root/out}"
+iso=creeper-os-m0-2026.12.15-x86_64.iso
+repo=DevMiguel-max/creeper-os
+tag=v0.1.0-m0
+sha256sum -c "$root/results/M0/SHA256SUMS"
+gh release upload "$tag" "$iso" "$root/results/M0/SHA256SUMS" --repo "$repo"
+gh release view "$tag" --repo "$repo" --json assets --jq '.assets[] | [.name, .size, .digest]'
