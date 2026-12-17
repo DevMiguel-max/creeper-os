@@ -1,0 +1,211 @@
+[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01HBdsDxe: loading Boot0001 "UEFI QEMU DVD-ROM QM00003 " from PciRoot(0x0)/Pci(0x1,0x1)/Ata(Secondary,Master,0x0)
+BdsDxe: starting Boot0001 "UEFI QEMU DVD-ROM QM00003 " from PciRoot(0x0)/Pci(0x1,0x1)/Ata(Secondary,Master,0x0)
+ [1m[37m[40m[0m[37m[40m[2J[01;01H[15;21H[1m[30m[47m[0m[30m[47m   Welcome to Creeper OS M1.1 | VirtualBox | Video basico   [16;21H[1m[37m[40m[0m[37m[40m           Creeper OS M1.1 | XFCE | Video nativo            [17;21H[1m[37m[40m[0m[37m[40m           Creeper OS M1.1 | Diagnostico | 1 CPU            [19;01H[1m[37m[40m[0m[37m[40m                                            Boot in 8s.                                            [18;18H[1m[37m[40m[0m[37m[40m──────────────────────────────────────────────────────────────────[15;21H[1m[37m[40m[0m[37m[40m   Welcome to Creeper OS M1.1 | VirtualBox | Video basico   [16;21H[1m[30m[47m[0m[30m[47m           Creeper OS M1.1 | XFCE | Video nativo            [18;01H[1m[37m[40m[0m[37m[40m                                                                                                    [19;01H[1m[37m[40m[0m[37m[40m                                                                                                   [16;21H[1m[37m[40m[0m[37m[40m           Creeper OS M1.1 | XFCE | Video nativo            [17;21H[1m[30m[47m[0m[30m[47m           Creeper OS M1.1 | Diagnostico | 1 CPU            [18;01H[1m[37m[40m[0m[37m[40m                                                                                                    [19;01H[1m[37m[40m[0m[37m[40m                                                                                                   [1m[37m[40m[0m[37m[40m[2J[01;01HEFI stub: Loaded initrd from LINUX_EFI_INITRD_MEDIA_GUID device path
+CREEPER_BEGIN milestone=M1 firmware=UEFI
+2026-12-17T14:27:55Z
+Linux 7.3.8-arch1-1
+7d5b68ef-0e24-49b0-8291-24f42a5bf878
+WELCOME_VISIBLE
+XFCE_READY settle_seconds=60
+   1280x800      60.00*+
+               total        used        free      shared  buff/cache   available
+Mem:            1914         333         904          17         830        1580
+Swap:            956           0         956
+SAMPLE index=1 used_mib=333
+               total        used        free      shared  buff/cache   available
+Mem:            1914         331         904          17         832        1582
+Swap:            956           0         956
+SAMPLE index=2 used_mib=331
+               total        used        free      shared  buff/cache   available
+Mem:            1914         331         904          17         833        1582
+Swap:            956           0         956
+SAMPLE index=3 used_mib=331
+PEAK used_mib=333 ceiling_mib=500
+Filename				Type		Size		Used		Priority
+/dev/zram0                              partition	979964		0		100
+UNIT memory_current_bytes
+creeper-baseline.service 3854336
+dbus-broker.service 3117056
+getty@tty1.service 3309568
+NetworkManager.service 9191424
+systemd-journald.service 8658944
+systemd-logind.service 1961984
+systemd-udevd.service 15802368
+systemd-userdbd.service 3584000
+user@1000.service 11411456
+creeper-baseline.service enabled enabled
+getty@.service           enabled enabled
+NetworkManager.service   enabled ignored
+systemd-userdbd.socket   enabled enabled
+remote-fs.target         enabled ignored
+Startup finished in 18.712s (kernel) + 1min 10.187s (userspace) = 1min 28.900s 
+multi-user.target reached after 1min 10.122s in userspace.
+27.625s dev-sr0.device
+20.625s dev-loop0.device
+19.446s ldconfig.service
+ 9.030s systemd-udev-trigger.service
+ 8.839s systemd-tmpfiles-setup.service
+ 6.972s user@1000.service
+ 6.498s systemd-tmpfiles-setup-dev-early.service
+ 5.460s NetworkManager.service
+ 4.094s systemd-journald.service
+ 3.683s dev-hugepages.mount
+ 3.566s dev-mqueue.mount
+ 3.480s sys-kernel-debug.mount
+ 3.333s sys-kernel-tracing.mount
+ 3.300s sys-kernel-config.mount
+ 3.114s systemd-journal-catalog-update.service
+ 3.088s kmod-static-nodes.service
+ 3.069s sys-fs-fuse-connections.mount
+ 2.890s systemd-sysctl.service
+ 2.774s systemd-logind.service
+ 2.752s systemd-vconsole-setup.service
+ 2.274s systemd-modules-load.service
+ 2.200s systemd-userdbd.service
+ 2.161s systemd-remount-fs.service
+ 1.958s systemd-zram-setup@zram0.service
+ 1.910s systemd-udev-load-credentials.service
+ 1.779s systemd-random-seed.service
+ 1.689s systemd-journal-flush.service
+ 1.610s systemd-machine-id-commit.service
+ 1.567s systemd-boot-random-seed.service
+ 1.360s systemd-udevd.service
+ 1.342s systemd-tmpfiles-setup-dev.service
+ 1.274s systemd-update-utmp.service
+ 1.085s systemd-userdb-load-credentials.service
+ 1.031s user-runtime-dir@1000.service
+  887ms systemd-hostnamed.service
+  820ms tmp.mount
+  706ms dev-zram0.swap
+  430ms dbus-broker.service
+  409ms systemd-user-sessions.service
+  384ms systemd-sysusers.service
+    PID USER       RSS COMMAND
+    542 live     103624 Xorg
+    559 live     49288 xfsettingsd
+    566 live     40164 xfce4-panel
+    552 live     38604 xfwm4
+    444 root     25220 NetworkManager
+      1 root     16384 systemd
+    487 live     12628 systemd
+    380 root     11784 systemd-udevd
+    571 live      8136 at-spi-bus-laun
+    466 root      8096 login
+    596 live      8048 at-spi2-registr
+    343 root      7424 systemd-journal
+    445 root      7276 systemd-logind
+    590 live      6840 xfconfd
+    604 live      6316 dconf-service
+    418 root      6160 systemd-userwor
+    421 root      6112 systemd-userwor
+    419 root      5816 systemd-userwor
+    365 root      4848 systemd-userdbd
+    501 live      4352 bash
+    442 dbus      4280 dbus-broker-lau
+    467 root      4232 bash
+    491 live      3940 (sd-pam)
+    516 live      3900 startx
+    555 live      3828 dbus-broker-lau
+    578 live      3824 dbus-broker-lau
+    807 root      3800 ps
+    443 dbus      3716 dbus-broker
+    579 live      2884 dbus-broker
+    541 live      2848 xinit
+    556 live      2760 dbus-broker
+    808 root      1768 head
+    473 root      1704 tee
+      2 root         0 kthreadd
+  PID User     Name                          USS      PSS      RSS 
+  542 live     Xorg                        74048    85516   103624 
+  559 live     xfsettingsd                 13668    26831    49288 
+  566 live     xfce4-panel                 11516    20148    40164 
+  552 live     xfwm4                        8740    18058    38604 
+  444 root     NetworkManager              14368    16156    25220 
+  809 root     smem                        15296    15493    18096 
+    1 root     systemd                      4556     7286    16384 
+  380 root     systemd-udevd                3780     4884    11784 
+  466 root     login                        3828     4422     8096 
+  487 live     systemd                      2112     4413    12628 
+  343 root     systemd-journal              2020     2568     7436 
+  491 live     (sd-pam                      1716     1943     3940 
+  445 root     systemd-logind               1204     1933     7276 
+  571 live     at-spi-bus-laun               788     1623     8136 
+  596 live     at-spi2-registr               812     1605     8048 
+  501 live     bash                          900     1446     4352 
+  590 live     xfconfd                       780     1332     6840 
+  421 root     systemd-userwor               708     1230     6112 
+  418 root     systemd-userwor               708     1228     6160 
+  419 root     systemd-userwor               708     1203     5816 
+  443 dbus     dbus-broker                   956     1145     3716 
+  442 dbus     dbus-broker-lau               740     1110     4280 
+  604 live     dconf-service                 612     1109     6316 
+  467 root     bash                          536     1089     4232 
+  365 root     systemd-userdbd               624      979     4848 
+  516 live     startx                        360      900     3900 
+  555 live     dbus-broker-lau               288      653     3828 
+  578 live     dbus-broker-lau               280      641     3824 
+  556 live     dbus-broker                   308      466     2760 
+  541 live     xinit                         220      402     2848 
+  579 live     dbus-broker                   216      393     2884 
+  810 root     head                          152      200     1776 
+  473 root     tee                           152      198     1704 
+  UNIT LOAD ACTIVE SUB DESCRIPTION
+
+0 loaded units listed.
+SESSION_CHECK M1
+warning: database file for 'core' does not exist (use '-Sy' to download)
+warning: database file for 'extra' does not exist (use '-Sy' to download)
+networkmanager 1.58.1-3
+pipewire 1:1.6.12-1
+pipewire-pulse 1:1.6.12-1
+wireplumber 0.5.21-1
+paru v2.2.1 - libalpm v16.0.1
+warning: database file for 'core' does not exist (use '-Sy' to download)
+warning: database file for 'extra' does not exist (use '-Sy' to download)
+pacman 7.1.0.r9.g54d9411-4
+active
+disconnected
+active
+active
+W 14:31:02.560746             mod.rt ../pipewire/src/modules/module-rt.c:331:translate_error: RTKit error: org.freedesktop.DBus.Error.ServiceUnknown
+W 14:31:02.564048             mod.rt ../pipewire/src/modules/module-rt.c:995:do_rtkit_setup: RTKit does not give us MaxRealtimePriority, using 1
+W 14:31:02.572378             mod.rt ../pipewire/src/modules/module-rt.c:331:translate_error: RTKit error: org.freedesktop.DBus.Error.ServiceUnknown
+W 14:31:02.573984             mod.rt ../pipewire/src/modules/module-rt.c:1000:do_rtkit_setup: RTKit does not give us MinNiceLevel, using 0
+W 14:31:02.583108             mod.rt ../pipewire/src/modules/module-rt.c:331:translate_error: RTKit error: org.freedesktop.DBus.Error.ServiceUnknown
+W 14:31:02.583324             mod.rt ../pipewire/src/modules/module-rt.c:1005:do_rtkit_setup: RTKit does not give us RTTimeUSecMax, using -1
+PipeWire 'pipewire-0' [1.6.12, live@creeper-live, cookie:1910280491]
+ └─ Clients:
+        32. wpctl                               [1.6.12, live@creeper-live, pid:839]
+        33. WirePlumber                         [1.6.12, live@creeper-live, pid:844]
+
+Audio
+ ├─ Devices:
+ │  
+ ├─ Sinks:
+ │  
+ ├─ Sources:
+ │  
+ ├─ Filters:
+ │  
+ └─ Streams:
+
+Video
+ ├─ Devices:
+ │  
+ ├─ Sinks:
+ │  
+ ├─ Sources:
+ │  
+ ├─ Filters:
+ │  
+ └─ Streams:
+
+Settings
+ └─ Default Configured Devices:
+active
+active
+  UNIT LOAD ACTIVE SUB DESCRIPTION
+
+0 loaded units listed.
+SESSION_CHECK OK
+CREEPER_END status=0

@@ -26,3 +26,14 @@ O [catálogo](layout.txt) inclui BIOS e UEFI. O [verificador](integrity.txt) com
 O [relatório](README.md) usa os dois boots de referência. Em ambos, o único dispositivo de swap era zram. O sistema e a sessão do usuário informaram zero unidades em falha. Em uma terceira execução com UEFI, SVGA e sem porta serial, a VM abriu o [menu](svga/t008.png), iniciou o [Xorg](svga/t150.png), mostrou a [janela de boas-vindas](svga/t180.png) e chegou ao [desktop](svga/t205.png). Não houve tecla injetada até esse ponto. Win+W [reabriu a janela](svga/welcome-manual.png) e Ctrl+Alt+T [abriu o terminal](svga/cmdline.png), onde conferimos a linha de boot e o estado dos serviços. Esse teste por capturas não entra na série de RAM.
 
 As execuções usaram QEMU TCG. O tempo de emulação varia com a carga do host. A validação em VirtualBox continua pendente. Veja o [procedimento de teste](../../docs/M1.1.md).
+
+## Outras opções do menu UEFI
+
+Testamos as duas alternativas pela seleção com as setas no systemd-boot. Cada log contém três leituras de `free -m`, zram como única swap, zero unidades em falha e diagnóstico completo. Os valores abaixo pertencem a ensaios separados da referência.
+
+| Modo selecionado | Vídeo emulado | CPUs ativas no Linux | RAM em MiB | Tela final |
+|---|---|---:|---|---|
+| [Video nativo](native/selected.png) | VGA std | 2 | [334, 332, 332](native/serial.log) | [XFCE](native/desktop.png) |
+| [Diagnostico](debug/selected.png) | SVGA vmware | 1 | [333, 331, 331](debug/serial.log) | [XFCE](debug/desktop.png) |
+
+O QEMU ofereceu duas vCPUs em ambos os testes. Em diagnóstico a opção `maxcpus=1` limita as CPUs que o Linux inicializa.
