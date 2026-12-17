@@ -20,6 +20,8 @@ def verify(text, firmware, milestone="M0"):
     if text.count(start) != 1:
         raise ValueError("Firmware ou marco diferente do esperado")
     data = text.split(start)[1].replace("\r", "")
+    if "CREEPER_END status=75" in data or "SKIP " in data:
+        raise ValueError("Medição inconclusiva, sessão ocupada")
     if "XFCE_READY settle_seconds=60" not in data or "CREEPER_END status=0" not in data:
         raise ValueError("Desktop ou diagnóstico incompleto")
     rows = re.findall(r"^Mem:\s+\d+\s+(\d+)\s", data, re.M)
@@ -119,7 +121,7 @@ def main():
     cli.add_argument("--timeout", type=int, default=900)
     cli.add_argument("--show", action="store_true", help="Exibir o convidado durante o teste")
     cli.add_argument("--vga", choices=("std", "vmware"), default="std")
-    cli.add_argument("--entry", choices=("native", "debug"), help="Selecionar outra entrada UEFI da M1.1")
+    cli.add_argument("--entry", choices=("native", "debug"), help="Selecionar outra entrada UEFI da M1.1 ou M1.2")
     cli.add_argument("--devices", action="store_true", help="Ensaio separado com DHCP isolado e áudio Intel HDA")
     cli.add_argument("--keyboard", action="store_true", help="Capturar atalhos para inspeção após medir")
     cli.add_argument("--icount", type=int, choices=range(0, 8), help="Relógio virtual do TCG para hosts lentos")
@@ -174,8 +176,8 @@ def main():
                 if not menu and "Welcome to Creeper OS" in text:
                     screenshot(proc, out, "boot-menu")
                     if args.entry:
-                        if "Welcome to Creeper OS M1.1" not in text:
-                            raise RuntimeError("Esperado menu da M1.1")
+                        if not re.search(r"Welcome to Creeper OS M1\.[12]", text):
+                            raise RuntimeError("Esperado menu da M1.1 ou M1.2")
                         for _ in range(1 if args.entry == "native" else 2):
                             qmp(proc, "send-key", keys=[{"type": "qcode", "data": "down"}])
                             time.sleep(.5)

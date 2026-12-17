@@ -6,6 +6,7 @@ ConditionPathExists=/run/archiso
 [Service]
 Type=simple
 ExecStart=/usr/local/bin/creeper-measure M0 live
+SuccessExitStatus=75
 Restart=no
 NoNewPrivileges=true
 ProtectSystem=strict

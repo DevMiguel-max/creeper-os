@@ -20,7 +20,7 @@ def replace(file, old, new):
     file.write_text(text.replace(old, new))
 
 
-def compose(dest, compatibility=False):
+def compose(dest, compatibility=False, m12=False):
     shutil.copytree(BASE/"archiso", dest, symlinks=True, dirs_exist_ok=True)
     root = dest/"airootfs"
     shutil.copytree(OVERLAY/"airootfs", root, symlinks=True, dirs_exist_ok=True,
@@ -31,12 +31,22 @@ def compose(dest, compatibility=False):
     replace(profile, "creeper-os-m0", "creeper-os-m1")
     replace(profile, "M0 XFCE", "M1 XFCE")
     replace(profile, 'iso_label="CREEPER_', 'iso_label="CRPM1_')
-    if compatibility:
+    if compatibility or m12:
         replace(profile, "creeper-os-m1", "creeper-os-m1.1")
         replace(profile, "M1 XFCE", "M1.1 XFCE")
         replace(profile, "CRPM1_", "CRPM11_")
         replace(profile, "uefi.grub", "uefi.systemd-boot")
         shutil.copytree(BASE/"versions/m1.1/efiboot", dest/"efiboot")
+    if m12:
+        replace(profile, "creeper-os-m1.1", "creeper-os-m1.2")
+        replace(profile, "M1.1 XFCE", "M1.2 XFCE")
+        replace(profile, "CRPM11_", "CRPM12_")
+        for path in (dest/"efiboot/loader/entries").glob("*.conf"):
+            replace(path, "M1.1", "M1.2")
+        welcome = root/"usr/local/bin/creeper-welcome"
+        replace(welcome, "M1  /  LIVE", "M1.2  /  LIVE")
+        replace(welcome, "Sessão temporária. As alterações se perdem ao desligar.",
+                "Sessão temporária. Feche o terminal para medir a RAM em repouso.")
     with profile.open("a") as script:
         for name in ["paru", "creeper-welcome", "creeper-check-session"]:
             script.write(f'file_permissions["/usr/local/bin/{name}"]="0:0:755"\n')
@@ -104,8 +114,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--paru", type=Path, help="Arquivo oficial paru-v2.2.1-x86_64.tar.zst")
     parser.add_argument("--m11", action="store_true", help="Perfil M1.1 com vídeo básico em UEFI")
+    parser.add_argument("--m12", action="store_true", help="Perfil M1.2 com retomada da medição de RAM")
     args = parser.parse_args()
     (BASE/"out").mkdir(exist_ok=True)
     dest = Path(tempfile.mkdtemp(prefix="profile-m1-", dir=BASE/"out"))
-    install_paru(compose(dest, args.m11), args.paru)
+    install_paru(compose(dest, args.m11, args.m12), args.paru)
     print(dest)

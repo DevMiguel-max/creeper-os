@@ -16,11 +16,12 @@ if [[ -c /dev/ttyS0 ]] && systemd-detect-virt --vm --quiet; then
 else
     exec > >(tee "$log") 2>&1
 fi
+# shellcheck disable=SC2317 # Invocada pelo trap EXIT.
 finish() {
     local rc=$?
     trap - EXIT
     echo "CREEPER_END status=$rc"
-    if [[ $rc != 0 ]]; then echo "Medição reprovada ou incompleta. Investigue antes de ampliar o perfil."; fi
+    if [[ $rc != 0 && $rc != 75 ]]; then echo "Medição reprovada ou incompleta. Investigue antes de ampliar o perfil."; fi
     exec 1>&- 2>&-
     wait || :
     exit "$rc"
@@ -59,25 +60,69 @@ if ! ready; then
 fi
 echo 'XFCE_READY settle_seconds=60'
 as_user xrandr --current | grep -F '*' || :
-sleep 60
-peak=0
+# A coleta só vale com a sessão em repouso. Não encerrar aplicativos do usuário.
+busy() {
+    local rc=0
+    pgrep -u "$uid" -f '^([^ ]*/)?(xfce4-terminal( |$)|python3 .*creeper-welcome( |$))' >/dev/null || rc=$?
+    case "$rc" in
+        0) return 0 ;;
+        1) return 1 ;;
+        *) echo 'ERROR pgrep'; exit 2 ;;
+    esac
+}
+measure_idle() {
+    local deadline=$((SECONDS+300)) next=$((SECONDS+60)) paused=0 sample=1
+    local used result line series=()
+    peak=0
+    while true; do
+        if ((SECONDS >= deadline)); then
+            if ((status)); then break; fi
+            echo 'SKIP sessão ocupada por tempo demais. Reinicie e aguarde sem abrir o terminal.'
+            exit 75
+        fi
+        if busy; then
+            if ((status)); then break; fi
+            if ((!paused)); then echo "WAIT sessão em uso, descartando série parcial"; fi
+            paused=1
+            sleep 2
+            continue
+        fi
+        if ((paused)); then
+            if ((status)); then break; fi
+            echo 'RESUME nova estabilização de 60 s'
+            paused=0
+            next=$((SECONDS+60))
+            sample=1
+            peak=0
+            series=()
+        fi
+        if ((SECONDS < next)); then
+            sleep 1
+            continue
+        fi
+        if ! ready; then
+            if busy; then paused=1; continue; fi
+            echo 'ERROR desktop'
+            diagnose
+            exit 2
+        fi
+        result=$(free -m)
+        used=$(awk '$1=="Mem:" {print $3}' <<<"$result")
+        [[ $used =~ ^[0-9]+$ ]] || { echo 'ERROR free'; exit 2; }
+        if busy; then echo 'WAIT sessão em uso'; paused=1; continue; fi
+        series+=("$result" "SAMPLE index=$sample used_mib=$used")
+        if ((used > peak)); then peak=$used; fi
+        if ((peak >= 500)); then status=1; fi
+        if ((sample == 3)); then break; fi
+        sample=$((sample+1))
+        next=$((SECONDS+5))
+    done
+    for line in "${series[@]}"; do echo "$line"; done
+}
 status=0
-for sample in 1 2 3; do
-    if ! ready || pgrep -u "$uid" -f '^([^ ]*/)?xfce4-terminal( |$)' >/dev/null; then
-        echo "ERROR desktop alterado"
-        diagnose
-        exit 2
-    fi
-    result=$(free -m)
-    echo "$result"
-    used=$(awk '$1=="Mem:" {print $3}' <<<"$result")
-    [[ $used =~ ^[0-9]+$ ]] || exit 2
-    echo "SAMPLE index=$sample used_mib=$used"
-    if ((used > peak)); then peak=$used; fi
-    if ((sample < 3)); then sleep 5; fi
-done
+measure_idle
 echo "PEAK used_mib=$peak ceiling_mib=500"
-if ((peak >= 500)); then status=1; fi
+if ((peak >= 500)); then echo "ERROR RAM acima da meta"; fi
 cat /proc/swaps
 if ! awk 'NR>1 && $1!="/dev/zram0" {bad=1} END {exit (NR!=2 || bad)}' /proc/swaps; then
     echo 'ERROR swap'

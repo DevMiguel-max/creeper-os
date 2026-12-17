@@ -1,0 +1,126 @@
+CREEPER_BEGIN milestone=M1 firmware=BIOS
+2026-12-17T17:12:39Z
+Linux 7.3.8-arch1-1
+bd484268-1ffd-43ed-acd9-7e1c51231313
+WELCOME_VISIBLE
+XFCE_READY settle_seconds=60
+xrandr: Failed to get size of gamma for output default
+   1280x768       0.00* 
+ERROR desktop alterado
+Startup finished in 8.301s (kernel) + 24.572s (userspace) = 32.873s 
+multi-user.target reached after 24.564s in userspace.
+7.453s dev-sr0.device
+7.310s ldconfig.service
+5.915s dev-loop0.device
+3.289s systemd-tmpfiles-setup.service
+2.861s systemd-udev-trigger.service
+2.103s systemd-tmpfiles-setup-dev-early.service
+1.690s NetworkManager.service
+1.660s systemd-journal-catalog-update.service
+1.340s systemd-journald.service
+ 972ms user@1000.service
+ 896ms systemd-userdbd.service
+ 782ms systemd-update-utmp.service
+ 731ms dev-mqueue.mount
+ 726ms dev-hugepages.mount
+ 722ms sys-kernel-debug.mount
+ 712ms sys-kernel-tracing.mount
+ 681ms kmod-static-nodes.service
+ 662ms sys-kernel-config.mount
+ 635ms systemd-logind.service
+ 623ms systemd-udevd.service
+ 601ms sys-fs-fuse-connections.mount
+ 591ms systemd-userdb-load-credentials.service
+ 562ms systemd-vconsole-setup.service
+ 555ms systemd-machine-id-commit.service
+ 543ms systemd-zram-setup@zram0.service
+ 499ms systemd-journal-flush.service
+ 498ms systemd-sysctl.service
+ 457ms systemd-modules-load.service
+ 435ms systemd-remount-fs.service
+ 430ms systemd-random-seed.service
+ 416ms dev-zram0.swap
+ 405ms systemd-hostnamed.service
+ 403ms systemd-udev-load-credentials.service
+ 397ms systemd-tmpfiles-setup-dev.service
+ 285ms tmp.mount
+ 263ms dbus-broker.service
+ 253ms systemd-update-done.service
+ 193ms systemd-sysusers.service
+ 178ms user-runtime-dir@1000.service
+ 115ms systemd-user-sessions.service
+    PID USER       RSS COMMAND
+    567 live     65860 xfce4-panel
+    555 live     64344 xfwm4
+    562 live     49520 xfsettingsd
+    551 root     45216 Xorg
+    461 root     25040 NetworkManager
+      1 root     16240 systemd
+    501 live     12536 systemd
+    391 root     11696 systemd-udevd
+    483 root      8412 login
+    571 live      8176 at-spi-bus-laun
+    595 live      8068 at-spi2-registr
+    771 live      8024 glycin-image-rs
+    462 root      7268 systemd-logind
+    355 root      7260 systemd-journal
+    586 live      6800 xfconfd
+    601 live      6316 dconf-service
+    435 root      5972 systemd-userwor
+    436 root      5944 systemd-userwor
+    437 root      5944 systemd-userwor
+    364 root      4836 systemd-userdbd
+    510 live      4672 bash
+    459 dbus      4196 dbus-broker-lau
+    484 root      4076 bash
+    558 live      3892 dbus-broker-lau
+    503 live      3884 (sd-pam)
+    577 live      3744 dbus-broker-lau
+    775 root      3732 ps
+    525 live      3720 startx
+    460 dbus      3708 dbus-broker
+    559 live      3036 dbus-broker
+    578 live      2964 dbus-broker
+    550 live      2852 xinit
+    768 live      2152 bwrap
+    776 root      1780 head
+  PID User     Name                          USS      PSS      RSS 
+  567 live     xfce4-panel                 16376    31281    65860 
+  555 live     xfwm4                       16124    30607    64344 
+  551 root     Xorg                        21660    27297    45216 
+  562 live     xfsettingsd                 11964    21914    49520 
+  461 root     NetworkManager              14140    15933    25040 
+  777 root     smem                        15660    15869    18760 
+    1 root     systemd                      4116     6919    16240 
+  771 live     glycin-image-rs              5668     5759     8024 
+  391 root     systemd-udevd                3704     4818    11696 
+  483 root     login                        3872     4522     8412 
+  501 live     systemd                      2124     4441    12536 
+  355 root     systemd-journal              1868     2405     7268 
+  503 live     (sd-pam                      1716     1941     3884 
+  462 root     systemd-logind               1204     1903     7268 
+  595 live     at-spi2-registr               808     1612     8068 
+  571 live     at-spi-bus-laun               784     1608     8176 
+  510 live     bash                          924     1469     4672 
+  586 live     xfconfd                       784     1313     6800 
+  435 root     systemd-userwor               704     1193     5972 
+  437 root     systemd-userwor               708     1175     5944 
+  436 root     systemd-userwor               708     1175     5944 
+  460 dbus     dbus-broker                   972     1139     3708 
+  601 live     dconf-service                 616     1112     6316 
+  459 dbus     dbus-broker-lau               728     1076     4196 
+  364 root     systemd-userdbd               620      945     4836 
+  484 root     bash                          388      933     4076 
+  525 live     startx                        348      872     3720 
+  558 live     dbus-broker-lau               292      648     3892 
+  577 live     dbus-broker-lau               276      624     3744 
+  559 live     dbus-broker                   320      490     3036 
+  550 live     xinit                         240      413     2852 
+  578 live     dbus-broker                   216      396     2964 
+  768 live     bwrap                          92      222     2152 
+  490 root     tee                           152      200     1776 
+  UNIT LOAD ACTIVE SUB DESCRIPTION
+
+0 loaded units listed.
+CREEPER_END status=2
+Medição reprovada ou incompleta. Investigue antes de ampliar o perfil.

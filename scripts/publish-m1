@@ -41,10 +41,11 @@ def gh(*args):
     return subprocess.check_output(["gh", *args], text=True).strip()
 
 
-def main(folder, m11=False):
-    tag = "v0.2.1-m1.1" if m11 else TAG
-    manifest = SUMS.parents[1]/"M1.1/SHA256SUMS" if m11 else SUMS
-    sums = expected(manifest, "M1.1" if m11 else "M1")
+def main(folder, m11=False, m12=False):
+    tag = "v0.2.2-m1.2" if m12 else "v0.2.1-m1.1" if m11 else TAG
+    version = tag.split("-")[1].upper()
+    manifest = SUMS.parents[1]/version/"SHA256SUMS"
+    sums = expected(manifest, version)
     # O campo digest pode não aparecer em 'gh release view' em versões antigas.
     endpoint = f"repos/{REPO}/releases"
     rid = gh("api", "--paginate", endpoint, "--jq", f'.[] | select(.tag_name=="{tag}") | .id')
@@ -74,9 +75,11 @@ def main(folder, m11=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--upload", type=Path, metavar="PASTA", help="Anexar arquivos ausentes a partir da pasta da ISO")
-    parser.add_argument("--m11", action="store_true", help="Conferir ou completar a pré-release M1.1")
+    versions = parser.add_mutually_exclusive_group()
+    versions.add_argument("--m12", action="store_true", help="Conferir ou completar a pré-release M1.2")
+    versions.add_argument("--m11", action="store_true", help="Conferir ou completar a pré-release M1.1")
     try:
         args = parser.parse_args()
-        main(args.upload, args.m11)
+        main(args.upload, args.m11, args.m12)
     except (ValueError, OSError, subprocess.CalledProcessError) as error:
         sys.exit(str(error))

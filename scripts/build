@@ -13,7 +13,8 @@ case $target in
     M0) (( $# <= 1 )) || exit 2 ;;
     M1) shift; profile=$("$root/scripts/profile-m1" "$@") ;;
     M1.1) shift; profile=$("$root/scripts/profile-m1" --m11 "$@") ;;
-    *) echo "Uso: sudo ./scripts/build [M0 | M1 | M1.1] [--paru arquivo.tar.zst]" >&2; exit 2 ;;
+    M1.2) shift; profile=$("$root/scripts/profile-m1" --m12 "$@") ;;
+    *) echo "Uso: sudo ./scripts/build [M0 | M1 | M1.1 | M1.2] [--paru arquivo.tar.zst]" >&2; exit 2 ;;
 esac
 work=$(mktemp -d "$root/out/work-XXXXXXXX")
 dest=$(mktemp -d "$root/out/iso-XXXXXXXX")

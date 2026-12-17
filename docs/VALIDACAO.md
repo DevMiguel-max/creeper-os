@@ -25,7 +25,9 @@ Usar discos virtuais dedicados. Reiniciar sem a mídia após cada instalação. 
 - [ ] M1 · Investigar a falha intermitente na primeira reprodução. Verificar áudio físico, acesso externo à rede e boot no VirtualBox.
 - [x] M1.1 · [Confirmar BIOS e UEFI abaixo de 500 MiB](../results/M1.1/README.md), UUID correto e arquivos de boot iguais na ESP e na árvore ISO.
 - [x] M1.1 · Repetir em UEFI com SVGA virtual sem porta serial. Conferir [boas-vindas](../results/M1.1/svga/t180.png), Win+W, Ctrl+Alt+T, `nomodeset` e [ausência de falhas](../results/M1.1/svga/cmdline.png).
-- [ ] M1.1 · Repetir no VirtualBox da ocorrência. Identificar a revisão no menu, aguardar o login e abrir o terminal. Se travar, registrar o modo e a última mensagem do [diagnóstico](M1.1.md).
+- [x] M1.1 · Confirmar o XFCE em BIOS no VirtualBox. O log registrou `ERROR desktop alterado` com o terminal aberto.
+- [ ] M1.1 · Investigar `Unsupported` ao iniciar a entrada de vídeo nativo em UEFI no VirtualBox.
+- [x] M1.2 · [Verificar retomada da medição após abrir o terminal em QEMU](../results/M1.2/BUILD.md) e medições em BIOS e UEFI.
 - [ ] M2 · Verificar se o instalador recusa a mídia live e um disco montado. Cancelar em CLI e GUI. Comparar a tabela de partições antes e depois usando `sfdisk --dump` no disco de teste inicializado.
 - [ ] M2 · Testar instalação completa de Gamer e Dev nos dois firmwares. Conferir usuário, senha e ausência do autologin. Confirmar GRUB BIOS em MBR e UEFI com ESP. Rodar `findmnt -no SOURCE,FSTYPE,OPTIONS /`, `btrfs subvolume show /.snapshots`, `snapper -c root list` e `swapon --show`. Executar R no alvo.
 - [ ] M3 · Gravar um arquivo sentinela em /etc e outro em /home. Registrar `pacman -Q`, `uname -r`, estado do boot e do perfil. Rodar `creeper-update` em uma VM com atualização disponível. Verificar snapshot, log e retorno. Simular falha de AUR. Garantir que uma falha de snapshot impede o pacman.
