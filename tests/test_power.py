@@ -15,7 +15,7 @@ class LivePower(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.profile = Path(tmp.name)
-        self.live = COMPOSE(self.profile, m13=True)
+        self.live = COMPOSE(self.profile, m12=True)
         self.xfce = self.live/"etc/skel/.config/xfce4"
         self.channels = self.xfce/"xfconf/xfce-perchannel-xml"
 

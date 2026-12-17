@@ -1,3 +1,5 @@
+> Histórico do protótipo. Para a versão de distribuição, consulte a [M1.2](../M1.2/BUILD.md).
+
 # Creeper OS M1.3 · Energia e diagnóstico do boot
 
 ## Usar no VirtualBox
@@ -16,7 +18,7 @@ grep -E 'WAIT|RESUME|SAMPLE|PEAK|ERROR|SKIP|CREEPER_END' /run/creeper-M1-BIOS.lo
 systemctl --failed --no-pager
 ```
 
-Em UEFI o arquivo termina em `-UEFI.log`. O prazo do coletor de RAM não bloqueia o login. Se a sessão continuar ocupada por tempo demais, o resultado é inconclusivo. Veja [o protocolo de retomada da M1.2](../M1.2/BUILD.md).
+Em UEFI o arquivo termina em `-UEFI.log`. O prazo do coletor de RAM não bloqueia o login. Se a sessão continuar ocupada por tempo demais, o resultado é inconclusivo. Veja [o protocolo de retomada da M1.2](../M1.2-pre/BUILD.md).
 
 ## Tempo até o papel de parede
 
@@ -59,4 +61,4 @@ A ISO de teste foi remontada a partir da ISO M1 de hash conhecido. A remontagem 
 ./scripts/verify-power.py out/m1.3/*.iso out/energia-13
 ```
 
-Use diretórios de saída novos. As dependências da remontagem são as mesmas da [M1.2](../M1.2/BUILD.md). Para construir uma imagem nova pelo mkarchiso em Arch Linux, execute `sudo ./scripts/build M1.3` e qualifique novamente a ISO gerada. O resultado pode variar com as versões dos pacotes.
+Use diretórios de saída novos. As dependências da remontagem são as mesmas da [M1.2](../M1.2-pre/BUILD.md). Para construir uma imagem nova pelo mkarchiso em Arch Linux, execute `sudo ./scripts/build M1.3` e qualifique novamente a ISO gerada. O resultado pode variar com as versões dos pacotes.

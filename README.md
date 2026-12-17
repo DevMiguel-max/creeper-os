@@ -1,16 +1,16 @@
 # Creeper OS
 
-![Welcome to Creeper OS](results/M1.3/power/welcome-clean.png)
+![Welcome to Creeper OS](results/M1.2/bios/desktop.png)
 
-## M1.3 · Energia e diagnóstico de inicialização
+## M1.2 · Energia e diagnóstico de inicialização
 
-[Versões no GitHub](https://github.com/DevMiguel-max/creeper-os/releases) · [SHA-256](results/M1.3/SHA256SUMS) · [Guia e testes](results/M1.3/BUILD.md) · [RAM por serviço](results/M1.3/README.md)
+[Versões no GitHub](https://github.com/DevMiguel-max/creeper-os/releases) · [SHA-256](results/M1.2/SHA256SUMS) · [Guia e testes](results/M1.2/BUILD.md) · [RAM por serviço](results/M1.2/README.md)
 
 Abra **Energia** ao lado do relógio, na tela de boas-vindas ou com **Win+X**. Escolha **Desligar** ou **Reiniciar** e confirme. Esc cancela. Salve seus arquivos em outro local antes de encerrar a sessão. O live usa a conta temporária `live`. A criação de usuário e senha no disco está prevista para o instalador da M2.
 
 Na VM do VirtualBox em que a M1.1 mostrou `Unsupported`, mantenha EFI desligado e inicie a ISO pelo leitor óptico. Após o login, use Ctrl+Alt+T e rode `creeper-boot` para ver os tempos do login e do papel de parede. A medição de RAM roda em segundo plano. Você pode usar o computador imediatamente.
 
-O [ajuste da M1.2](results/M1.2/BUILD.md) retoma a coleta após fechar o terminal. Na M1.3, os picos de RAM em QEMU com 2 GiB foram **341 MiB em BIOS** e **336 MiB em UEFI**. A demora de cinco minutos relatada no VirtualBox não foi reproduzida no QEMU.
+A coleta de RAM recomeça após fechar o terminal. A demora de cinco minutos relatada no VirtualBox não foi reproduzida no QEMU.
 
 ## M1.1 · Correção em teste para UEFI
 

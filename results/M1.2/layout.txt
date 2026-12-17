@@ -10,7 +10,7 @@ Drive current: -indev 'out/m1.2/creeper-os-m1.2-2026.12.17-x86_64.iso'
 Media current: stdio file, overwriteable
 Media status : is written , is appendable
 Boot record  : El Torito , MBR isohybrid cyl-align-off GPT
-Media summary: 1 session, 691406 data blocks, 1350m data, 1092m free
+Media summary: 1 session, 691406 data blocks, 1350m data, 1027m free
 Volume id    : 'CRPM12_20261217'
 El Torito catalog  : 108  1
 El Torito cat path : /boot/syslinux/boot.cat
@@ -30,25 +30,25 @@ MBR partition table:   N Status  Type        Start       Blocks
 MBR partition      :   1   0x80  0x00           64      2625632
 MBR partition      :   2   0x00  0xef      2625696       139264
 GPT                :   N  Info
-GPT disk GUID      :      99738bfeb1227b4e8a7d7153b8f04f61
+GPT disk GUID      :      ac65e1c14d9dba4d845b34202c44b5e8
 GPT entry array    :      2  248  overlapping
 GPT lba range      :      64  2765560  2765623
 GPT partition name :   1  490053004f00480079006200720069006400
 GPT partname local :   1  ISOHybrid
-GPT partition GUID :   1  99738bfeb1227b4e8a7c7153b8f04f61
+GPT partition GUID :   1  ac65e1c14d9dba4d845a34202c44b5e8
 GPT type GUID      :   1  a2a0d0ebe5b9334487c068b6b72699c7
 GPT partition flags:   1  0x1000000000000001
 GPT start and size :   1  64  2625632
 GPT partition name :   2  490053004f004800790062007200690064003100
 GPT partname local :   2  ISOHybrid1
-GPT partition GUID :   2  99738bfeb1227b4e8a7f7153b8f04f61
+GPT partition GUID :   2  ac65e1c14d9dba4d845934202c44b5e8
 GPT type GUID      :   2  a2a0d0ebe5b9334487c068b6b72699c7
 GPT partition flags:   2  0x1000000000000001
 GPT start and size :   2  436  76
 GPT partition path :   2  /boot/syslinux/isolinux.bin
 GPT partition name :   3  41007000700065006e006400650064003200
 GPT partname local :   3  Appended2
-GPT partition GUID :   3  99738bfeb1227b4e8a7e7153b8f04f61
+GPT partition GUID :   3  ac65e1c14d9dba4d845834202c44b5e8
 GPT type GUID      :   3  28732ac11ff8d211ba4b00a0c93ec93b
 GPT partition flags:   3  0x0000000000000000
 GPT start and size :   3  2625696  139264

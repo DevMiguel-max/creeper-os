@@ -27,11 +27,11 @@ Usar discos virtuais dedicados. Reiniciar sem a mídia após cada instalação. 
 - [x] M1.1 · Repetir em UEFI com SVGA virtual sem porta serial. Conferir [boas-vindas](../results/M1.1/svga/t180.png), Win+W, Ctrl+Alt+T, `nomodeset` e [ausência de falhas](../results/M1.1/svga/cmdline.png).
 - [x] M1.1 · Confirmar o XFCE em BIOS no VirtualBox. O log registrou `ERROR desktop alterado` com o terminal aberto.
 - [ ] M1.1 · Investigar `Unsupported` ao iniciar a entrada de vídeo nativo em UEFI no VirtualBox.
-- [x] M1.2 · [Verificar retomada da medição após abrir o terminal em QEMU](../results/M1.2/BUILD.md) e medições em BIOS e UEFI.
-- [x] M1.3 · [Verificar o teto em BIOS e UEFI](../results/M1.3/README.md), o painel e o comando `creeper-boot`.
-- [x] M1.3 · [Abrir Energia, cancelar e confirmar o reinício e o desligamento no QEMU](../results/M1.3/BUILD.md#energia), verificando dois boots e os eventos do convidado.
-- [ ] M1.3 · Isolar a espera intermitente de encerramento da sessão live observada no primeiro reinício.
-- [ ] M1.3 · No VirtualBox, anotar tempo desde ligar até o papel de parede, fotografar `creeper-boot` e verificar desligamento e reinício pelo menu Energia.
+- [x] M1.2 preliminar · [Verificar retomada da medição após abrir o terminal em QEMU](../results/M1.2-pre/BUILD.md) e medições em BIOS e UEFI.
+- [x] Protótipo M1.3 · [Verificar o teto em BIOS e UEFI](../results/M1.3/README.md), o painel e o comando `creeper-boot`.
+- [x] Protótipo M1.3 · [Abrir Energia, cancelar e confirmar o reinício e o desligamento no QEMU](../results/M1.3/BUILD.md#energia), verificando dois boots e os eventos do convidado.
+- [ ] M1.2 · Isolar a espera intermitente de encerramento da sessão live observada no primeiro reinício.
+- [ ] M1.2 · No VirtualBox, anotar tempo desde ligar até o papel de parede, fotografar `creeper-boot` e verificar desligamento e reinício pelo menu Energia.
 - [ ] M2 · Verificar se o instalador recusa a mídia live e um disco montado. Cancelar em CLI e GUI. Comparar a tabela de partições antes e depois usando `sfdisk --dump` no disco de teste inicializado.
 - [ ] M2 · Testar instalação completa de Gamer e Dev nos dois firmwares. Conferir usuário, senha e ausência do autologin. Confirmar GRUB BIOS em MBR e UEFI com ESP. Rodar `findmnt -no SOURCE,FSTYPE,OPTIONS /`, `btrfs subvolume show /.snapshots`, `snapper -c root list` e `swapon --show`. Executar R no alvo.
 - [ ] M3 · Gravar um arquivo sentinela em /etc e outro em /home. Registrar `pacman -Q`, `uname -r`, estado do boot e do perfil. Rodar `creeper-update` em uma VM com atualização disponível. Verificar snapshot, log e retorno. Simular falha de AUR. Garantir que uma falha de snapshot impede o pacman.

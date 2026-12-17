@@ -79,7 +79,7 @@ def inspect(iso, milestone="M0"):
     info = xorriso("-report_el_torito", "plain", "-report_system_area", "plain")
     require("MBR isohybrid" in info and "GPT" in info, "MBR híbrido ou GPT ausente")
     uefi = "/boot/grub/grub.cfg"
-    if milestone in {"M1.1", "M1.2", "M1.3"}:
+    if milestone in {"M1.1", "M1.2"}:
         verify_esp(iso, info, read_bytes)
         uefi = "/loader/entries/01-creeper.conf"
     for mode, conf in (("BIOS", "/boot/syslinux/syslinux.cfg"), ("UEFI", uefi)):
@@ -89,14 +89,14 @@ def inspect(iso, milestone="M0"):
                     "/creeper/boot/x86_64/vmlinuz-linux", "/creeper/boot/x86_64/initramfs-linux.img"):
             require(key in cfg, f"{mode} sem {key}")
         require("%ARCHISO_UUID%" not in cfg, "UUID sem substituição")
-        if mode == "BIOS" and milestone in {"M1", "M1.1", "M1.2", "M1.3"}:
+        if mode == "BIOS" and milestone in {"M1", "M1.1", "M1.2"}:
             require("PROMPT 0" in cfg and "DEFAULT creeper" in cfg, "Sem boot direto")
             require(not re.search(r"^(SERIAL|UI|MENU)\s", cfg, re.M), "Menu ou serial no BIOS")
         print(mode, "OK")
     installed = {r.split()[0] for r in read_member("/creeper/pkglist.x86_64.txt").splitlines()}
     profile = Path(__file__).resolve().parents[1]/"archiso/packages.x86_64"
     required = set(profile.read_text().split())
-    if milestone in {"M1", "M1.1", "M1.2", "M1.3"}:
+    if milestone in {"M1", "M1.1", "M1.2"}:
         required.update((profile.parents[1]/"versions/m1/packages.extra").read_text().split())
     missing = required-installed
     require(not missing, f"Pacotes diretos ausentes: {sorted(missing)}")
@@ -121,7 +121,7 @@ def inspect(iso, milestone="M0"):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("iso", type=Path)
-    parser.add_argument("--milestone", choices=["M0", "M1", "M1.1", "M1.2", "M1.3"], default="M0")
+    parser.add_argument("--milestone", choices=["M0", "M1", "M1.1", "M1.2"], default="M0")
     args = parser.parse_args()
     try:
         inspect(args.iso, args.milestone)

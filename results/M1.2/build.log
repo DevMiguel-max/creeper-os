@@ -11,33 +11,35 @@ Drive current: -indev '/workspace/creeper-os/out/m1/creeper-os-m1-2026.12.15-x86
 Media current: stdio file, overwriteable
 Media status : is written , is appendable
 Boot record  : El Torito , MBR isohybrid cyl-align-off GPT
-Media summary: 1 session, 675344 data blocks, 1319m data, 2443m free
+Media summary: 1 session, 675344 data blocks, 1319m data, 2378m free
 Volume id    : 'CRPM1_20261215'
-xorriso : UPDATE :      86 files restored ( 848.7m) in 1 seconds , 642.5xD
-xorriso : UPDATE :      91 files restored (1295.0m) in 1 seconds = 864.0xD
-Extracted from ISO image: file '/'='/dev/shm/tmpyx_kbzm_/tree'
+xorriso : UPDATE :      86 files restored ( 533.2m) in 1 seconds , 403.7xD
+xorriso : UPDATE :      86 files restored (1182.9m) in 2 seconds , 491.7xD
+xorriso : UPDATE :      86 files restored (1293.6m) in 3 seconds , 83.7xD
+xorriso : UPDATE :      91 files restored (1295.0m) in 3 seconds = 325.0xD
+Extracted from ISO image: file '/'='/dev/shm/tmpj04pmnbt/tree'
 mkfs.fat 4.2 (2021-01-31)
 xorriso 1.5.6 : RockRidge filesystem manipulator, libburnia project.
 
-Drive current: -outdev 'stdio:/workspace/creeper-os/out/m1.2/tmp1qec92xi/creeper-os-m1.2-2026.12.17-x86_64.iso'
+Drive current: -outdev 'stdio:/workspace/creeper-os/out/m1.2/tmp8ir8_550/creeper-os-m1.2-2026.12.17-x86_64.iso'
 Media current: stdio file, overwriteable
 Media status : is blank
-Media summary: 0 sessions, 0 data blocks, 0 data, 2443m free
-Added to ISO image: directory '/'='/dev/shm/tmpyx_kbzm_/tree'
+Media summary: 0 sessions, 0 data blocks, 0 data, 2378m free
+Added to ISO image: directory '/'='/dev/shm/tmpj04pmnbt/tree'
 xorriso : UPDATE :      95 files added in 1 seconds
 xorriso : UPDATE :      95 files added in 1 seconds
-xorriso : NOTE : Copying to System Area: 432 bytes from file '/dev/shm/tmpyx_kbzm_/tree/boot/syslinux/isohdpfx.bin'
+xorriso : NOTE : Copying to System Area: 432 bytes from file '/dev/shm/tmpj04pmnbt/tree/boot/syslinux/isohdpfx.bin'
 libisofs: NOTE : Automatically adjusted MBR geometry to 1013/81/32
-libisofs: NOTE : Aligned image size to cylinder size by 250 blocks
-xorriso : UPDATE :  9.75% done
-xorriso : UPDATE :  42.27% done
+libisofs: NOTE : Aligned image size to cylinder size by 238 blocks
+xorriso : UPDATE :  6.98% done
+xorriso : UPDATE :  58.37% done
 ISO image produced: 691406 sectors
 Written to medium : 691406 sectors at LBA 0
-Writing to 'stdio:/workspace/creeper-os/out/m1.2/tmp1qec92xi/creeper-os-m1.2-2026.12.17-x86_64.iso' completed successfully.
+Writing to 'stdio:/workspace/creeper-os/out/m1.2/tmp8ir8_550/creeper-os-m1.2-2026.12.17-x86_64.iso' completed successfully.
 
-ESP e ISO consistentes, UUID 2026-12-17-17-10-00-00
+ESP e ISO consistentes, UUID 2026-12-17-19-12-00-00
 BIOS OK
 UEFI OK
 398 pacotes, todos os componentes diretos presentes
-EROFS SHA-512 OK 7692e236b8cb2cd905d95a2592edc98f5c5c86e310e4677c629c24ce321e38a10b813efb53f93f253f3d3bb1d56de382b3abcba167240cd16ef88aca32e33a34
-90e5e5699805a58d892f5312dd3c0e95f6c6ffee1fbd6b9a7c38909813963be1 /workspace/creeper-os/out/m1.2/creeper-os-m1.2-2026.12.17-x86_64.iso
+EROFS SHA-512 OK 327f5d0908f7ef3ca767eca2db2303ddb665efdc00ebf77fe03f9d8a322845fe1e1c72f85e3be8ba3fb18b245338b3429130f3f2ee0f58978a46a7084a6c3867
+d73b7d85e9cbdaf446cc2ac466165a2d39d807f9568d175691c9f6fe84324091 /workspace/creeper-os/out/m1.2/creeper-os-m1.2-2026.12.17-x86_64.iso

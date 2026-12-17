@@ -20,7 +20,7 @@ def replace(file, old, new):
     file.write_text(text.replace(old, new))
 
 
-def compose(dest, compatibility=False, m12=False, m13=False):
+def compose(dest, compatibility=False, m12=False):
     shutil.copytree(BASE/"archiso", dest, symlinks=True, dirs_exist_ok=True)
     root = dest/"airootfs"
     shutil.copytree(OVERLAY/"airootfs", root, symlinks=True, dirs_exist_ok=True,
@@ -31,21 +31,18 @@ def compose(dest, compatibility=False, m12=False, m13=False):
     replace(profile, "creeper-os-m0", "creeper-os-m1")
     replace(profile, "M0 XFCE", "M1 XFCE")
     replace(profile, 'iso_label="CREEPER_', 'iso_label="CRPM1_')
-    if compatibility or m12 or m13:
-        rev = "3" if m13 else "2" if m12 else "1"
+    if compatibility or m12:
+        rev = "2" if m12 else "1"
         replace(profile, "creeper-os-m1", f"creeper-os-m1.{rev}")
         replace(profile, "M1 XFCE", f"M1.{rev} XFCE")
         replace(profile, "CRPM1_", f"CRPM1{rev}_")
         replace(profile, "uefi.grub", "uefi.systemd-boot")
         shutil.copytree(BASE/"versions/m1.1/efiboot", dest/"efiboot")
-    if m12 or m13:
+    if m12:
         for path in (dest/"efiboot/loader/entries").glob("*.conf"):
             replace(path, "M1.1", f"M1.{rev}")
         welcome = root/"usr/local/bin/creeper-welcome"
         replace(welcome, "M1  /  LIVE", f"M1.{rev}  /  LIVE")
-        if not m13:
-            replace(welcome, "Sessão temporária. As alterações se perdem ao desligar.",
-                    "Sessão temporária. Feche o terminal para medir a RAM em repouso.")
     with profile.open("a") as script:
         for name in ["paru", "creeper-welcome", "creeper-check-session"]:
             script.write(f'file_permissions["/usr/local/bin/{name}"]="0:0:755"\n')
@@ -78,16 +75,16 @@ exit "$status"''')
         "XF86AudioRaiseVolume": "wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+",
         "XF86AudioLowerVolume": "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-",
     }
-    if m13:
+    if m12:
         shortcuts["&lt;Super&gt;x"] = "creeper-power"
-        configure_m13(dest, root)
+        configure_m12(dest, root)
     lines = [f'      <property name="{key}" type="string" value="{cmd}"/>' for key, cmd in shortcuts.items()]
     replace(keys, anchor, "\n".join(lines+[anchor]))
     return root
 
 
-def configure_m13(dest, root):
-    shutil.copytree(BASE/"versions/m1.3/airootfs", root, dirs_exist_ok=True)
+def configure_m12(dest, root):
+    shutil.copytree(BASE/"versions/m1.2/airootfs", root, dirs_exist_ok=True)
     with (dest/"profiledef.sh").open("a") as script:
         for name in ("creeper-power", "creeper-boot"):
             script.write(f'file_permissions["/usr/local/bin/{name}"]="0:0:755"\n')
@@ -103,7 +100,7 @@ def configure_m13(dest, root):
 printf 'Papel de parede    %s s\\n' "$uptime" >>"$XDG_RUNTIME_DIR/creeper-boot.log"
 xfce4-panel --disable-wm-check &""")
     replace(skel/".bashrc", "M1 Live  ·  Win+W abre as boas-vindas",
-            "M1.3 Live  ·  Win+W Boas-vindas  ·  Win+X Energia")
+            "M1.2 Live  ·  Win+W Boas-vindas  ·  Win+X Energia")
     panel = skel/".config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml"
     replace(panel, '        <value type="int" value="4"/>',
             '        <value type="int" value="6"/>\n        <value type="int" value="4"/>')
@@ -168,11 +165,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--paru", type=Path, help="Arquivo oficial paru-v2.2.1-x86_64.tar.zst")
     revision = parser.add_mutually_exclusive_group()
-    revision.add_argument("--m13", action="store_true", help="Menu de energia e boot do live M1.3")
     revision.add_argument("--m11", action="store_true", help="Perfil M1.1 com vídeo básico em UEFI")
     revision.add_argument("--m12", action="store_true", help="Perfil M1.2 com retomada da medição de RAM")
     args = parser.parse_args()
     (BASE/"out").mkdir(exist_ok=True)
     dest = Path(tempfile.mkdtemp(prefix="profile-m1-", dir=BASE/"out"))
-    install_paru(compose(dest, args.m11, args.m12, args.m13), args.paru)
+    install_paru(compose(dest, args.m11, args.m12), args.paru)
     print(dest)

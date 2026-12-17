@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Remonta a mídia M1.1, M1.2 ou M1.3 a partir da ISO M1 publicada, sem privilégios."""
+"""Remonta a mídia M1.1 ou M1.2 a partir da ISO M1 publicada, sem privilégios."""
 import argparse
 import hashlib
 import io
@@ -33,19 +33,19 @@ def write_env(path, name, extra=""):
     path.write_bytes(text.ljust(1024, "#").encode("ascii"))
 
 
-def patch_live(tree, m13=False):
+def patch_live(tree, m12=False):
     # Aplicar somente os arquivos do perfil que mudaram, mantendo a raiz da M1.
     erofs = tree/"creeper/x86_64/airootfs.erofs"
     profile = tree.parent/"profile"
     compose = runpy.run_path(str(ROOT/"scripts/profile-m1"))["compose"]
-    live = compose(profile, m12=not m13, m13=m13)
+    live = compose(profile, m12=True)
     files = ["usr/local/bin/creeper-measure", "usr/local/bin/creeper-welcome",
              "etc/systemd/system/creeper-baseline.service"]
     members = {name: live/name for name in files}
-    if m13:
-        for path in (ROOT/"versions/m1.3/airootfs").rglob("*"):
+    if m12:
+        for path in (ROOT/"versions/m1.2/airootfs").rglob("*"):
             if path.is_file():
-                name = str(path.relative_to(ROOT/"versions/m1.3/airootfs"))
+                name = str(path.relative_to(ROOT/"versions/m1.2/airootfs"))
                 members[name] = live/name
         for name in [".bashrc", ".bash_profile", ".xinitrc", ".config/xfce4/panel/launcher-6/creeper-power.desktop",
                      ".config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml",
@@ -54,7 +54,7 @@ def patch_live(tree, m13=False):
                 members[prefix+name] = live/"etc/skel"/name
     overlay = io.BytesIO()
     with tarfile.open(fileobj=overlay, mode="w", format=tarfile.USTAR_FORMAT) as archive:
-        if m13:
+        if m12:
             # As pastas implícitas de um tar incremental receberiam UID 0.
             parents = {parent for name in members if name.startswith("home/live/")
                        for parent in Path(name).parents if parent.is_relative_to("home/live")}
@@ -80,7 +80,7 @@ def patch_live(tree, m13=False):
         data = subprocess.check_output(["dump.erofs", "--cat", "--path=/"+name, erofs])
         if data != source.read_bytes():
             raise ValueError("Conteúdo divergente em "+name)
-    if m13:
+    if m12:
         for path in list(map(str, parents)) + [name for name in members if name.startswith("home/live/")]:
             info = subprocess.check_output(["dump.erofs", "--path=/"+path, erofs], text=True)
             if "Uid: 1000" not in info or "Gid: 1000" not in info:
@@ -94,11 +94,9 @@ def patch_live(tree, m13=False):
     return profile/"efiboot/loader"
 
 
-def configure(tree, esp, m12=False, m13=False):
-    uuid = "2026-12-17-17-10-00-00" if m12 else UUID
+def configure(tree, esp, m12=False):
+    uuid = "2026-12-17-19-12-00-00" if m12 else UUID
     label = "CRPM12_20261217" if m12 else LABEL
-    if m13:
-        uuid, label = "2026-12-17-18-05-00-00", "CRPM13_20261217"
     # Todos os arquivos alterados pertencem à cópia temporária.
     for path in [tree, *tree.rglob("*")]:
         if not path.is_symlink():
@@ -108,11 +106,11 @@ def configure(tree, esp, m12=False, m13=False):
     (boot/"grub/grub.cfg").unlink()
     (boot/"syslinux/boot.cat").unlink(missing_ok=True)
     (tree/"creeper/version").write_text(VERSION+"\n")
-    name = "creeper-os-m1.3" if m13 else "creeper-os-m1.2" if m12 else NAME
+    name = "creeper-os-m1.2" if m12 else NAME
     write_env(tree/"creeper/grubenv", name)
     write_env(boot/"grub/grubenv", name, f"ARCHISO_LABEL={label}\nINSTALL_DIR=creeper\n"
               f"ARCH=x86_64\nARCHISO_SEARCH_FILENAME=/boot/{uuid}.uuid\n")
-    loader = patch_live(tree, m13) if m12 or m13 else ROOT/"versions/m1.1/efiboot/loader"
+    loader = patch_live(tree, m12) if m12 else ROOT/"versions/m1.1/efiboot/loader"
     shutil.copytree(loader, tree/"loader")
     for arch in ("x64", "IA32"):
         path = tree/f"EFI/BOOT/BOOT{arch}.EFI"
@@ -122,7 +120,7 @@ def configure(tree, esp, m12=False, m13=False):
         if not path.read_bytes().startswith(b"MZ"):
             raise ValueError("Aplicativo EFI ausente")
     bios = boot/"syslinux/syslinux.cfg"
-    profile = tree.parent/"profile" if m13 else ROOT/"archiso"
+    profile = tree.parent/"profile" if m12 else ROOT/"archiso"
     bios.write_text((profile/"syslinux/syslinux.cfg").read_text())
     for cfg in [bios, *(tree/"loader/entries").glob("*.conf")]:
         text = cfg.read_text().replace("%ARCH%", "x86_64").replace("%INSTALL_DIR%", "creeper")
@@ -147,8 +145,8 @@ def make_iso(tree, esp, image, label, uuid, milestone):
         "-no-emul-boot", "-output", image, tree)
 
 
-def main(source, dest, m12=False, m13=False):
-    milestone = "M1.3" if m13 else "M1.2" if m12 else "M1.1"
+def main(source, dest, m12=False):
+    milestone = "M1.2" if m12 else "M1.1"
     filename = ISO.replace("m1.1", milestone.lower())
     if sha256(source) != SOURCE_SHA:
         raise ValueError("A origem deve ser a ISO M1 íntegra")
@@ -157,7 +155,7 @@ def main(source, dest, m12=False, m13=False):
         tree = Path(tmp)/"tree"
         esp = Path(tmp)/"esp.img"
         run("xorriso", "-no_rc", "-osirrox", "on", "-indev", source, "-extract", "/", tree)
-        label, uuid = configure(tree, esp, m12, m13)
+        label, uuid = configure(tree, esp, m12)
         image = Path(output)/filename
         make_iso(tree, esp, image, label, uuid, milestone)
         run(ROOT/"scripts/check-iso.py", image, "--milestone", milestone)
@@ -172,7 +170,6 @@ if __name__ == "__main__":
     cli.add_argument("source", type=Path)
     cli.add_argument("dest", type=Path)
     rev = cli.add_mutually_exclusive_group()
-    rev.add_argument("--m13", action="store_true", help="Incluir menu de energia e melhorias no boot")
     rev.add_argument("--m12", action="store_true", help="Atualizar a coleta de RAM na raiz EROFS")
     args = cli.parse_args()
-    main(args.source.resolve(), args.dest.resolve(), args.m12, args.m13)
+    main(args.source.resolve(), args.dest.resolve(), args.m12)
