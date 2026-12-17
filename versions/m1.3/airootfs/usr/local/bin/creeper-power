@@ -1,0 +1,110 @@
+#!/usr/bin/python3
+"""Menu de energia do live. Executado sob demanda na sessão gráfica local."""
+import fcntl
+import os
+from pathlib import Path
+import subprocess
+
+import gi
+gi.require_version("Gtk", "3.0")
+gi.require_version("Gdk", "3.0")
+from gi.repository import Gdk, Gtk
+
+STYLE = b"""
+#power {background:#0c191b;}
+#power label {color:#e9fff1;}
+#power #brand {color:#87efa5;font:bold 12px monospace;letter-spacing:2px;}
+#power #title {font:bold 22px sans-serif;}
+#power #body {color:#bad2ca;font:14px sans-serif;}
+#power button {border:1px solid #395753;border-radius:4px;background:#193632;
+               box-shadow:none;padding:10px 16px;}
+#power button:hover, #power button:focus {border-color:#85eda6;background:#265446;}
+#power #confirm {background:#8bf2a2;box-shadow:inset 0 -3px #459969;}
+#power #confirm label {color:#0d2418;font-weight:bold;}
+#power #confirm:hover {background:#bcffc4;}
+"""
+ACTIONS = {"reboot": "Reiniciar", "poweroff": "Desligar"}
+
+
+class Power(Gtk.Window):
+    def __init__(self):
+        super().__init__(title="Energia do Creeper OS")
+        self.set_name("power")
+        self.set_icon_from_file("/usr/local/share/creeper/cristal.png")
+        self.set_position(Gtk.WindowPosition.CENTER)
+        self.set_resizable(False)
+        self.connect("destroy", Gtk.main_quit)
+        self.connect("key-press-event", self.key)
+        css = Gtk.CssProvider()
+        css.load_from_data(STYLE)
+        Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), css,
+                                                 Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        box.set_border_width(24)
+        self.add(box)
+
+        def label(name, text):
+            widget = Gtk.Label(label=text, xalign=0)
+            widget.set_name(name)
+            box.pack_start(widget, False, False, 0)
+            return widget
+
+        label("brand", "CREEPER OS    /    LIVE")
+        self.heading = label("title", "Energia")
+        self.message = label("body", "Salve seus arquivos antes de encerrar a sessão.")
+        self.message.set_line_wrap(True)
+        self.message.set_max_width_chars(46)
+        self.buttons = Gtk.Box(spacing=10, homogeneous=True)
+        box.pack_start(self.buttons, False, False, 6)
+        self.cancel = self.button("Cancelar", lambda _: self.destroy())
+        for action, title in ACTIONS.items():
+            self.button(title, self.confirm, action)
+        self.show_all()
+        self.cancel.grab_focus()
+
+    def button(self, label, callback, *args):
+        button = Gtk.Button(label=label)
+        button.connect("clicked", callback, *args)
+        self.buttons.pack_start(button, True, True, 0)
+        return button
+
+    def key(self, window, event):
+        if event.keyval == Gdk.KEY_Escape:
+            self.destroy()
+            return True
+        return False
+
+    def confirm(self, button, action):
+        self.heading.set_text(f"{ACTIONS[action]} o Creeper OS?")
+        self.message.set_text("As alterações feitas nesta sessão live serão perdidas.")
+        for item in self.buttons.get_children()[1:]:
+            self.buttons.remove(item)
+        self.button(ACTIONS[action]+" agora", self.execute, action).set_name("confirm")
+        self.show_all()
+        self.cancel.grab_focus()
+
+    def execute(self, button, action):
+        button.set_sensitive(False)
+        try:
+            subprocess.run(["/usr/bin/systemctl", "--no-ask-password", "--no-block", action],
+                           check=True, timeout=12)
+        except (OSError, subprocess.SubprocessError):
+            self.heading.set_text("Não foi possível concluir")
+            self.message.set_text("Confira se há outras sessões abertas ou aplicativos impedindo a ação.")
+            button.set_sensitive(True)
+            return
+        self.destroy()
+
+
+def main():
+    with (Path(os.environ["XDG_RUNTIME_DIR"])/"creeper-power.lock").open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return
+        window = Power()
+        Gtk.main()
+
+
+if __name__ == "__main__":
+    main()

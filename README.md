@@ -1,6 +1,16 @@
 # Creeper OS
 
-![Welcome to Creeper OS](results/M1.1/svga/t180.png)
+![Welcome to Creeper OS](results/M1.3/power/welcome-clean.png)
+
+## M1.3 · Energia e diagnóstico de inicialização
+
+[Versões no GitHub](https://github.com/DevMiguel-max/creeper-os/releases) · [SHA-256](results/M1.3/SHA256SUMS) · [Guia e testes](results/M1.3/BUILD.md) · [RAM por serviço](results/M1.3/README.md)
+
+Abra **Energia** ao lado do relógio, na tela de boas-vindas ou com **Win+X**. Escolha **Desligar** ou **Reiniciar** e confirme. Esc cancela. Salve seus arquivos em outro local antes de encerrar a sessão. O live usa a conta temporária `live`. A criação de usuário e senha no disco está prevista para o instalador da M2.
+
+Na VM do VirtualBox em que a M1.1 mostrou `Unsupported`, mantenha EFI desligado e inicie a ISO pelo leitor óptico. Após o login, use Ctrl+Alt+T e rode `creeper-boot` para ver os tempos do login e do papel de parede. A medição de RAM roda em segundo plano. Você pode usar o computador imediatamente.
+
+O [ajuste da M1.2](results/M1.2/BUILD.md) retoma a coleta após fechar o terminal. Na M1.3, os picos de RAM em QEMU com 2 GiB foram **341 MiB em BIOS** e **336 MiB em UEFI**. A demora de cinco minutos relatada no VirtualBox não foi reproduzida no QEMU.
 
 ## M1.1 · Correção em teste para UEFI
 
@@ -8,7 +18,7 @@
 
 Se a M1 parar em **Booting**, desligue a VM por completo e monte a ISO **M1.1**. Use EFI sem Secure Boot e deixe selecionada a primeira opção, **Video basico**. O menu usa systemd-boot e oferece também vídeo nativo e diagnóstico. O caminho BIOS continua iniciando diretamente. O sistema é live, sem instalador e sem persistência.
 
-No QEMU, o login no XFCE funcionou em BIOS e em UEFI, com picos de **339 MiB** e **341 MiB**. A mesma configuração de SVGA virtual que deixou a M1 sem desktop agora chegou ao [terminal](results/M1.1/svga/cmdline.png). A confirmação no VirtualBox está pendente. Consulte o [registro da correção](results/M1.1/BUILD.md) antes de publicar a nova imagem.
+No QEMU, o login no XFCE funcionou em BIOS e em UEFI, com picos de **339 MiB** e **341 MiB**. A mesma configuração de SVGA virtual que deixou a M1 sem desktop agora chegou ao [terminal](results/M1.1/svga/cmdline.png). O VirtualBox chegou ao XFCE em BIOS. A entrada UEFI de vídeo nativo retornou `Unsupported`. Consulte o [registro da correção](results/M1.1/BUILD.md) antes de publicar a nova imagem.
 
 ## M1 · XFCE Live
 

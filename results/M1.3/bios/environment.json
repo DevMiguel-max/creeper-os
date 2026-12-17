@@ -1,0 +1,15 @@
+{
+  "milestone": "M1",
+  "devices": false,
+  "iso": "creeper-os-m1.3-2026.12.17-x86_64.iso",
+  "sha256": "d12a7e714311bf32f621bd83106ccf964354a789c2ba0ceaa9d11de16edca21f",
+  "ram_mib": 2048,
+  "firmware": "BIOS",
+  "accelerator": "tcg",
+  "icount": null,
+  "cpu": "max",
+  "vcpus": 2,
+  "vga": "std",
+  "qemu": "QEMU emulator version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)",
+  "entry": "default"
+}

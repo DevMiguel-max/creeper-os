@@ -41,8 +41,9 @@ def gh(*args):
     return subprocess.check_output(["gh", *args], text=True).strip()
 
 
-def main(folder, m11=False, m12=False):
-    tag = "v0.2.2-m1.2" if m12 else "v0.2.1-m1.1" if m11 else TAG
+def main(folder, m11=False, m12=False, m13=False):
+    rev = 3 if m13 else 2 if m12 else 1 if m11 else 0
+    tag = f"v0.2.{rev}-m1.{rev}" if rev else TAG
     version = tag.split("-")[1].upper()
     manifest = SUMS.parents[1]/version/"SHA256SUMS"
     sums = expected(manifest, version)
@@ -76,10 +77,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--upload", type=Path, metavar="PASTA", help="Anexar arquivos ausentes a partir da pasta da ISO")
     versions = parser.add_mutually_exclusive_group()
+    versions.add_argument("--m13", action="store_true", help="Conferir ou completar a pré-release M1.3")
     versions.add_argument("--m12", action="store_true", help="Conferir ou completar a pré-release M1.2")
     versions.add_argument("--m11", action="store_true", help="Conferir ou completar a pré-release M1.1")
     try:
         args = parser.parse_args()
-        main(args.upload, args.m11, args.m12)
+        main(args.upload, args.m11, args.m12, args.m13)
     except (ValueError, OSError, subprocess.CalledProcessError) as error:
         sys.exit(str(error))

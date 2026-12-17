@@ -1,0 +1,5 @@
+ESP e ISO consistentes, UUID 2026-12-17-18-05-00-00
+BIOS OK
+UEFI OK
+398 pacotes, todos os componentes diretos presentes
+EROFS SHA-512 OK 01ccf83722bec7f1768df4f892fdc3a3b83950d810e8056c0e8a1870784d753fed57f82fea635fe2f46edbdfd3718cd50032366a0a309e65edfa36f6c998cae2

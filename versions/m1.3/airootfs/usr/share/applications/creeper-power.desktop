@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Energia
+Comment=Desligar ou reiniciar o Creeper OS (Win+X)
+Exec=/usr/local/bin/creeper-power
+Icon=system-shutdown
+Terminal=false
+Categories=System;
+Keywords=Desligar;Reiniciar;Creeper;
+StartupNotify=false

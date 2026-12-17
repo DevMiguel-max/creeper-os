@@ -48,6 +48,8 @@ def report(folder):
         version = "M1.1"
     if milestone == "M1" and "creeper-os-m1.2-" in info["iso"]:
         version = "M1.2"
+    if milestone == "M1" and "creeper-os-m1.3-" in info["iso"]:
+        version = "M1.3"
     yield f"# {version} · Memória após login no XFCE\n"
     yield f"ISO `{info['iso']}` com SHA-256 `{info['sha256']}`.\n"
     yield (f"{info['qemu']}, {info['accelerator'].upper()}, {info['vcpus']} vCPUs, "

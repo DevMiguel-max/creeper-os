@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -eu
+echo 'Creeper OS · Tempo desde o início do kernel'
+cat "${XDG_RUNTIME_DIR:?}/creeper-boot.log"
+echo 'Serviços que mais demoraram (podem executar em paralelo)'
+systemd-analyze time || :
+systemd-analyze blame --no-pager | head -12
+systemctl --failed --no-pager

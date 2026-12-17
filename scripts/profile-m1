@@ -20,7 +20,7 @@ def replace(file, old, new):
     file.write_text(text.replace(old, new))
 
 
-def compose(dest, compatibility=False, m12=False):
+def compose(dest, compatibility=False, m12=False, m13=False):
     shutil.copytree(BASE/"archiso", dest, symlinks=True, dirs_exist_ok=True)
     root = dest/"airootfs"
     shutil.copytree(OVERLAY/"airootfs", root, symlinks=True, dirs_exist_ok=True,
@@ -31,22 +31,21 @@ def compose(dest, compatibility=False, m12=False):
     replace(profile, "creeper-os-m0", "creeper-os-m1")
     replace(profile, "M0 XFCE", "M1 XFCE")
     replace(profile, 'iso_label="CREEPER_', 'iso_label="CRPM1_')
-    if compatibility or m12:
-        replace(profile, "creeper-os-m1", "creeper-os-m1.1")
-        replace(profile, "M1 XFCE", "M1.1 XFCE")
-        replace(profile, "CRPM1_", "CRPM11_")
+    if compatibility or m12 or m13:
+        rev = "3" if m13 else "2" if m12 else "1"
+        replace(profile, "creeper-os-m1", f"creeper-os-m1.{rev}")
+        replace(profile, "M1 XFCE", f"M1.{rev} XFCE")
+        replace(profile, "CRPM1_", f"CRPM1{rev}_")
         replace(profile, "uefi.grub", "uefi.systemd-boot")
         shutil.copytree(BASE/"versions/m1.1/efiboot", dest/"efiboot")
-    if m12:
-        replace(profile, "creeper-os-m1.1", "creeper-os-m1.2")
-        replace(profile, "M1.1 XFCE", "M1.2 XFCE")
-        replace(profile, "CRPM11_", "CRPM12_")
+    if m12 or m13:
         for path in (dest/"efiboot/loader/entries").glob("*.conf"):
-            replace(path, "M1.1", "M1.2")
+            replace(path, "M1.1", f"M1.{rev}")
         welcome = root/"usr/local/bin/creeper-welcome"
-        replace(welcome, "M1  /  LIVE", "M1.2  /  LIVE")
-        replace(welcome, "Sessão temporária. As alterações se perdem ao desligar.",
-                "Sessão temporária. Feche o terminal para medir a RAM em repouso.")
+        replace(welcome, "M1  /  LIVE", f"M1.{rev}  /  LIVE")
+        if not m13:
+            replace(welcome, "Sessão temporária. As alterações se perdem ao desligar.",
+                    "Sessão temporária. Feche o terminal para medir a RAM em repouso.")
     with profile.open("a") as script:
         for name in ["paru", "creeper-welcome", "creeper-check-session"]:
             script.write(f'file_permissions["/usr/local/bin/{name}"]="0:0:755"\n')
@@ -79,9 +78,64 @@ exit "$status"''')
         "XF86AudioRaiseVolume": "wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+",
         "XF86AudioLowerVolume": "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-",
     }
+    if m13:
+        shortcuts["&lt;Super&gt;x"] = "creeper-power"
+        configure_m13(dest, root)
     lines = [f'      <property name="{key}" type="string" value="{cmd}"/>' for key, cmd in shortcuts.items()]
     replace(keys, anchor, "\n".join(lines+[anchor]))
     return root
+
+
+def configure_m13(dest, root):
+    shutil.copytree(BASE/"versions/m1.3/airootfs", root, dirs_exist_ok=True)
+    with (dest/"profiledef.sh").open("a") as script:
+        for name in ("creeper-power", "creeper-boot"):
+            script.write(f'file_permissions["/usr/local/bin/{name}"]="0:0:755"\n')
+    replace(dest/"efiboot/loader/loader.conf", "timeout 8", "timeout 3")
+    replace(dest/"syslinux/syslinux.cfg", "console=tty0",
+            "console=tty0 systemd.show_status=yes systemd.gpt_auto=no systemd.mask=systemd-loop@.service")
+    skel = root/"etc/skel"
+    replace(skel/".bash_profile", "    startx --", """    echo 'Creeper OS  /  Iniciando o XFCE...'
+    read -r uptime _ </proc/uptime
+    printf 'Login no console   %s s\\n' "$uptime" >"$XDG_RUNTIME_DIR/creeper-boot.log"
+    startx --""")
+    replace(skel/".xinitrc", "xfce4-panel --disable-wm-check &", """read -r uptime _ </proc/uptime
+printf 'Papel de parede    %s s\\n' "$uptime" >>"$XDG_RUNTIME_DIR/creeper-boot.log"
+xfce4-panel --disable-wm-check &""")
+    replace(skel/".bashrc", "M1 Live  ·  Win+W abre as boas-vindas",
+            "M1.3 Live  ·  Win+W Boas-vindas  ·  Win+X Energia")
+    panel = skel/".config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml"
+    replace(panel, '        <value type="int" value="4"/>',
+            '        <value type="int" value="6"/>\n        <value type="int" value="4"/>')
+    replace(panel, '    <property name="plugin-4"', '''    <property name="plugin-6" type="string" value="launcher">
+      <property name="show-label" type="bool" value="true"/>
+      <property name="items" type="array">
+        <value type="string" value="creeper-power.desktop"/>
+      </property>
+    </property>
+    <property name="plugin-4"''')
+    launcher = skel/".config/xfce4/panel/launcher-6"
+    launcher.mkdir(parents=True)
+    shutil.copyfile(root/"usr/share/applications/creeper-power.desktop", launcher/"creeper-power.desktop")
+    welcome = root/"usr/local/bin/creeper-welcome"
+    replace(welcome, "self.remaining = 25", "self.remaining = 10")
+    replace(welcome, '        label(body, "Win + W   Boas-vindas       Win + Espaço   Menu", "keys")',
+            '''        power = Gtk.Button(label="Energia")
+        power.connect("clicked", self.open_power)
+        row.pack_start(power, True, True, 0)
+        label(body, "Win + X   Energia     Win + W   Boas-vindas     Esc   Fechar", "keys")''')
+    replace(welcome, "    def launch(self, button, args):",
+            '''    def open_power(self, button):
+        subprocess.Popen(["/usr/local/bin/creeper-power"], start_new_session=True)
+        self.destroy()
+
+    def launch(self, button, args):''')
+    measure = root/"usr/local/bin/creeper-measure"
+    replace(measure, "python3 .*creeper-welcome( |$)", "python3 .*creeper-(welcome|power)( |$)")
+    replace(measure, "echo 'XFCE_READY settle_seconds=60'",
+            """read -r uptime _ </proc/uptime
+echo "UPTIME seconds=$uptime"
+echo 'XFCE_READY settle_seconds=60'""")
 
 
 def install_paru(root, local):
@@ -113,10 +167,12 @@ def install_paru(root, local):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--paru", type=Path, help="Arquivo oficial paru-v2.2.1-x86_64.tar.zst")
-    parser.add_argument("--m11", action="store_true", help="Perfil M1.1 com vídeo básico em UEFI")
-    parser.add_argument("--m12", action="store_true", help="Perfil M1.2 com retomada da medição de RAM")
+    revision = parser.add_mutually_exclusive_group()
+    revision.add_argument("--m13", action="store_true", help="Menu de energia e boot do live M1.3")
+    revision.add_argument("--m11", action="store_true", help="Perfil M1.1 com vídeo básico em UEFI")
+    revision.add_argument("--m12", action="store_true", help="Perfil M1.2 com retomada da medição de RAM")
     args = parser.parse_args()
     (BASE/"out").mkdir(exist_ok=True)
     dest = Path(tempfile.mkdtemp(prefix="profile-m1-", dir=BASE/"out"))
-    install_paru(compose(dest, args.m11, args.m12), args.paru)
+    install_paru(compose(dest, args.m11, args.m12, args.m13), args.paru)
     print(dest)

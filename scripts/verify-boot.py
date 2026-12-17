@@ -121,7 +121,7 @@ def main():
     cli.add_argument("--timeout", type=int, default=900)
     cli.add_argument("--show", action="store_true", help="Exibir o convidado durante o teste")
     cli.add_argument("--vga", choices=("std", "vmware"), default="std")
-    cli.add_argument("--entry", choices=("native", "debug"), help="Selecionar outra entrada UEFI da M1.1 ou M1.2")
+    cli.add_argument("--entry", choices=("native", "debug"), help="Selecionar outra entrada UEFI da M1.1 a M1.3")
     cli.add_argument("--devices", action="store_true", help="Ensaio separado com DHCP isolado e áudio Intel HDA")
     cli.add_argument("--keyboard", action="store_true", help="Capturar atalhos para inspeção após medir")
     cli.add_argument("--icount", type=int, choices=range(0, 8), help="Relógio virtual do TCG para hosts lentos")
@@ -176,8 +176,8 @@ def main():
                 if not menu and "Welcome to Creeper OS" in text:
                     screenshot(proc, out, "boot-menu")
                     if args.entry:
-                        if not re.search(r"Welcome to Creeper OS M1\.[12]", text):
-                            raise RuntimeError("Esperado menu da M1.1 ou M1.2")
+                        if not re.search(r"Welcome to Creeper OS M1\.[123]", text):
+                            raise RuntimeError("Esperado menu da M1.1 a M1.3")
                         for _ in range(1 if args.entry == "native" else 2):
                             qmp(proc, "send-key", keys=[{"type": "qcode", "data": "down"}])
                             time.sleep(.5)

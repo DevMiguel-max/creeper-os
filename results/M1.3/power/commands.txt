@@ -1,0 +1,23 @@
+@pre
+@start 6 @auto
+@panel
+@panel2
+@panel3
+1163,781 7 @menu
+tab ret 2 @restart-confirm esc 2 @cancel ctrl-alt-t 8 c r e e p e r minus b o o t ret 5 @boot 1 alt-f4 2 meta_l-w 6 @welcome
+@welcome-open
+@check 1
+esc 2 esc 2 @boot-result alt-f4 2 meta_l-w 12 @welcome-clean
+@wel-now
+@wel2
+842,412 9 @welcome-power 1 tab ret 3 @confirm-reboot 1 tab ret 14 @rebooting
+@reboot-phase
+@reboot-phase2
+@phase3
+@phase4
+@phase5
+@reboot-kernel
+@second
+@booted
+@desktop-again meta_l-x 6 @win-x tab tab ret 3 @shutdown-confirm tab ret
+@phase-off

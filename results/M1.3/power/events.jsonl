@@ -1,0 +1,2 @@
+{"timestamp": {"seconds": 1797531211, "microseconds": 313996}, "event": "RESET", "data": {"guest": true, "reason": "guest-reset"}}
+{"timestamp": {"seconds": 1797531211, "microseconds": 371511}, "event": "RESET", "data": {"guest": true, "reason": "guest-reset"}}
