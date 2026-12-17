@@ -1,6 +1,14 @@
 # Creeper OS
 
-![Welcome to Creeper OS](results/M1/uefi/welcome.png)
+![Welcome to Creeper OS](results/M1.1/svga/t180.png)
+
+## M1.1 · Correção em teste para UEFI
+
+[Guia do VirtualBox](docs/M1.1.md) · [Menu de boot](results/M1.1/uefi/boot-menu.png) · [SHA-256](results/M1.1/SHA256SUMS) · [Medições](results/M1.1/README.md)
+
+Se a M1 parar em **Booting**, desligue a VM por completo e monte a ISO **M1.1**. Use EFI sem Secure Boot e deixe selecionada a primeira opção, **Video basico**. O menu usa systemd-boot e oferece também vídeo nativo e diagnóstico. O caminho BIOS continua iniciando diretamente. O sistema é live, sem instalador e sem persistência.
+
+No QEMU, o login no XFCE funcionou em BIOS e em UEFI, com picos de **339 MiB** e **341 MiB**. A mesma configuração de SVGA virtual que deixou a M1 sem desktop agora chegou ao [terminal](results/M1.1/svga/cmdline.png). A confirmação no VirtualBox está pendente. Consulte o [registro da correção](results/M1.1/BUILD.md) antes de publicar a nova imagem.
 
 ## M1 · XFCE Live
 
@@ -32,7 +40,7 @@ O [M0.1](results/M0.1/BUILD.md) entra diretamente no kernel em BIOS. Foi testado
 
 O limite é de 500 MiB conforme `free -m`. As duas sessões usaram apenas zram para swap. [Welcome no boot](results/M0/uefi/welcome.png) e [terminal](results/M0/bios/terminal.png).
 
-**M2–M7 estão em desenvolvimento.** Os [scripts experimentais](development/README.md) ficam separados da imagem testada. As medições acima valem apenas para o M0.
+**M2–M7 estão em desenvolvimento.** Os [scripts experimentais](development/README.md) ficam separados da imagem testada. As medições da tabela do M0 valem apenas para aquela ISO.
 
 O M0 é uma imagem de teste de XFCE mínimo em Arch Linux. Inicia por BIOS ou UEFI sem Secure Boot. O live usa uma sessão temporária, sem acesso administrativo por senha e sem instalador, e não grava em discos locais. Não há persistência. Mantenha a mídia conectada até desligar.
 

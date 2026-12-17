@@ -34,6 +34,8 @@ def report(folder):
     for field in ["iso", "sha256", "vcpus", "vga", "cpu", "accelerator", "icount", "ram_mib", "qemu"]:
         if info[field] != efi["environment"][field]:
             raise ValueError(f"Ambientes diferentes em {field}")
+    if any(run["environment"].get("entry", "default") != "default" for run in (bios, efi)):
+        raise ValueError("A medição de referência exige a entrada padrão")
     if info.get("devices") or efi["environment"].get("devices"):
         raise ValueError("Mantenha o teste de periféricos separado da medição de referência")
     if (info["ram_mib"], info["vcpus"], info["vga"]) != (2048, 2, "std"):
@@ -42,6 +44,8 @@ def report(folder):
     if milestone != efi["environment"].get("milestone", "M0"):
         raise ValueError("Os dois boots devem medir o mesmo marco")
     version = "M0.1" if "creeper-os-m0.1-" in info["iso"] else milestone
+    if milestone == "M1" and "creeper-os-m1.1-" in info["iso"]:
+        version = "M1.1"
     yield f"# {version} · Memória após login no XFCE\n"
     yield f"ISO `{info['iso']}` com SHA-256 `{info['sha256']}`.\n"
     yield (f"{info['qemu']}, {info['accelerator'].upper()}, {info['vcpus']} vCPUs, "
@@ -93,6 +97,8 @@ def report(folder):
         capture = f"{mode.lower()}/welcome.png"
         if (folder/capture).exists():
             links.append(f"[Saudação {mode}]({capture})")
+    if (folder/"svga/t180.png").exists():
+        links.append("[Boas-vindas em SVGA](svga/t180.png)")
     yield "\n" + " · ".join(links) + "\n"
     yield "[Desktop BIOS](bios/desktop.png) · [Desktop UEFI](uefi/desktop.png) · [Pacotes](pkglist.txt)"
 
@@ -102,6 +108,6 @@ if __name__ == "__main__":
     cli.add_argument("results", type=Path)
     args = cli.parse_args()
     try:
-        print("\n".join(report(args.results)))
+        print("\n".join(line.rstrip(" ") for line in report(args.results)))
     except (OSError, ValueError, KeyError) as exc:
         sys.exit(str(exc))

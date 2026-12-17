@@ -13,17 +13,18 @@ TAG = "v0.2.0-m1"
 SUMS = Path(__file__).resolve().parents[1]/"results/M1/SHA256SUMS"
 
 
-def expected(manifest):
+def expected(manifest, version="M1"):
     text = manifest.read_bytes()
-    match = re.fullmatch(rb"([0-9a-f]{64})  (creeper-os-m1-[0-9.]+-x86_64\.iso)\n", text)
+    prefix = re.escape(version.lower().encode("ascii"))
+    match = re.fullmatch(rb"([0-9a-f]{64})  (creeper-os-"+prefix+rb"-[0-9.]+-x86_64\.iso)\n", text)
     if not match:
-        raise ValueError("Manifesto M1 inválido")
+        raise ValueError(f"Manifesto {version} inválido")
     digest, name = (field.decode() for field in match.groups())
     return {"SHA256SUMS": hashlib.sha256(text).hexdigest(), name: digest}
 
 
-def missing(release, sums):
-    if release.get("tag_name") != TAG:
+def missing(release, sums, tag=TAG):
+    if release.get("tag_name") != tag:
         raise ValueError("Tag incorreta")
     pending = sums.copy()
     for asset in release["assets"]:
@@ -40,27 +41,29 @@ def gh(*args):
     return subprocess.check_output(["gh", *args], text=True).strip()
 
 
-def main(folder):
-    sums = expected(SUMS)
+def main(folder, m11=False):
+    tag = "v0.2.1-m1.1" if m11 else TAG
+    manifest = SUMS.parents[1]/"M1.1/SHA256SUMS" if m11 else SUMS
+    sums = expected(manifest, "M1.1" if m11 else "M1")
     # O campo digest pode não aparecer em 'gh release view' em versões antigas.
     endpoint = f"repos/{REPO}/releases"
-    rid = gh("api", "--paginate", endpoint, "--jq", f'.[] | select(.tag_name=="{TAG}") | .id')
+    rid = gh("api", "--paginate", endpoint, "--jq", f'.[] | select(.tag_name=="{tag}") | .id')
     if not rid.isdecimal():
         raise ValueError("Release não encontrada ou ambígua. Verifique a conta ativa no gh.")
     release = json.loads(gh("api", f"{endpoint}/{rid}"))
-    pending = missing(release, sums)
+    pending = missing(release, sums, tag)
     if pending and folder is not None:
         if not release["draft"] or not release["prerelease"]:
-            raise ValueError("Envio permitido somente para o rascunho da pré-release M1")
-        files = [SUMS if name == SUMS.name else folder.resolve()/name for name in pending]
+            raise ValueError(f"Envio permitido somente para o rascunho de {tag}")
+        files = [manifest if name == manifest.name else folder.resolve()/name for name in pending]
         for path in files:
             with path.open("rb") as f:
                 if hashlib.file_digest(f, "sha256").hexdigest() != sums[path.name]:
                     raise ValueError(f"SHA-256 local divergente em {path.name}")
         for path in files:
-            gh("release", "upload", TAG, str(path), "--repo", REPO)
+            gh("release", "upload", tag, str(path), "--repo", REPO)
         release = json.loads(gh("api", f"{endpoint}/{rid}"))
-        pending = missing(release, sums)
+        pending = missing(release, sums, tag)
     if pending:
         raise ValueError("Anexos pendentes no GitHub — " + ", ".join(pending))
     print("SHA-256 dos dois anexos confirmado.", release["html_url"])
@@ -71,7 +74,9 @@ def main(folder):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--upload", type=Path, metavar="PASTA", help="Anexar arquivos ausentes a partir da pasta da ISO")
+    parser.add_argument("--m11", action="store_true", help="Conferir ou completar a pré-release M1.1")
     try:
-        main(parser.parse_args().upload)
+        args = parser.parse_args()
+        main(args.upload, args.m11)
     except (ValueError, OSError, subprocess.CalledProcessError) as error:
         sys.exit(str(error))

@@ -31,7 +31,9 @@ def verify(text, firmware, milestone="M0"):
         raise ValueError("Teto excedido ou valor inválido")
     if not re.search(r"^/dev/zram0\s", data, re.M) or "UNIT memory_current_bytes" not in data:
         raise ValueError("Falta telemetria de zram ou serviços")
-    if not re.search(r"^0 loaded units listed\.", data, re.M):
+    # O diagnóstico do usuário pode mostrar zero falhas mesmo com falhas do sistema.
+    counts = re.findall(r"^(\d+) loaded units? listed\.", data, re.M)
+    if not counts or any(int(count) for count in counts):
         raise ValueError("Há unidades em falha ou o diagnóstico não foi concluído")
     if not re.search(r"^\s*PID\s+User\s+Name\s+USS\s+PSS\s+RSS", data, re.M):
         raise ValueError("Diagnóstico smem ausente")
@@ -116,11 +118,15 @@ def main():
     cli.add_argument("--milestone", choices=["M"+str(i) for i in range(8)], default="M0")
     cli.add_argument("--timeout", type=int, default=900)
     cli.add_argument("--show", action="store_true", help="Exibir o convidado durante o teste")
+    cli.add_argument("--vga", choices=("std", "vmware"), default="std")
+    cli.add_argument("--entry", choices=("native", "debug"), help="Selecionar outra entrada UEFI da M1.1")
     cli.add_argument("--devices", action="store_true", help="Ensaio separado com DHCP isolado e áudio Intel HDA")
     cli.add_argument("--keyboard", action="store_true", help="Capturar atalhos para inspeção após medir")
     cli.add_argument("--icount", type=int, choices=range(0, 8), help="Relógio virtual do TCG para hosts lentos")
     cli.add_argument("--ram", type=int, default=2048)
     args = cli.parse_args()
+    if args.entry and (args.firmware != "UEFI" or args.milestone != "M1"):
+        cli.error("--entry requer UEFI e --milestone M1")
     out = args.output.resolve()
     with args.iso.open("rb") as f:
         digest = hashlib.file_digest(f, "sha256").hexdigest()
@@ -130,7 +136,7 @@ def main():
     if args.icount is not None:
         accel, cpu = "tcg,thread=single", "max"
     cmd = ["qemu-system-x86_64", "-accel", accel, "-cpu", cpu, "-machine", "pc",
-           "-m", str(args.ram), "-smp", "2", "-vga", "std", "-nic", "none", "-no-reboot",
+           "-m", str(args.ram), "-smp", "2", "-vga", args.vga, "-nic", "none", "-no-reboot",
            "-boot", "order=d", "-cdrom", str(args.iso.resolve()), "-serial", f"file:{serial}"]
     if args.devices:
         cmd[cmd.index("-nic")+1] = "user,model=virtio-net-pci,restrict=on"
@@ -148,7 +154,7 @@ def main():
                         "-drive", f"if=pflash,format=raw,unit=1,file={nvram}"])
         version = sp.check_output([cmd[0], "--version"], text=True).splitlines()[0]
         meta = dict(milestone=args.milestone, devices=args.devices, iso=args.iso.name, sha256=digest, ram_mib=args.ram, firmware=args.firmware,
-                    accelerator=accel, icount=args.icount, cpu=cpu, vcpus=2, vga="std", qemu=version)
+                    accelerator=accel, icount=args.icount, cpu=cpu, vcpus=2, vga=args.vga, qemu=version, entry=args.entry or "default")
         if args.firmware == "UEFI":
             meta["ovmf_sha256"] = hashlib.sha256(code.read_bytes()).hexdigest()
         (out/"environment.json").write_text(json.dumps(meta, indent=2)+"\n")
@@ -167,6 +173,14 @@ def main():
                 text = serial.read_text(errors="replace") if serial.exists() else ""
                 if not menu and "Welcome to Creeper OS" in text:
                     screenshot(proc, out, "boot-menu")
+                    if args.entry:
+                        if "Welcome to Creeper OS M1.1" not in text:
+                            raise RuntimeError("Esperado menu da M1.1")
+                        for _ in range(1 if args.entry == "native" else 2):
+                            qmp(proc, "send-key", keys=[{"type": "qcode", "data": "down"}])
+                            time.sleep(.5)
+                        screenshot(proc, out, "selected")
+                        qmp(proc, "send-key", keys=[{"type": "qcode", "data": "ret"}])
                     menu = True
                 # O mapeamento X11 e a primeira pintura do GTK podem atrasar em TCG.
                 if ("WELCOME_VISIBLE" in text and "XFCE_READY" not in text
@@ -185,6 +199,8 @@ def main():
                 # Selecionar uma candidata à inspeção. A aprovação visual é manual.
                 candidate = max(out.glob("login-*.png"), key=lambda path: path.stat().st_size)
                 shutil.copyfile(candidate, out/"welcome.png")
+            if args.entry and not menu:
+                raise RuntimeError("Menu não detectado para a opção pedida")
             peak = verify(text, args.firmware, args.milestone)
             if args.devices and args.milestone == "M1":
                 session = text.split("SESSION_CHECK M1")[-1]

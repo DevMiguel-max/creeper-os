@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""Remonta a mídia M1.1 a partir da ISO M1 publicada, sem privilégios."""
+import argparse
+import hashlib
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+VERSION = "2026.12.17"
+LABEL = "CRPM11_20261217"
+UUID = "2026-12-17-14-10-00-00"
+NAME = "creeper-os-m1.1"
+ISO = f"{NAME}-{VERSION}-x86_64.iso"
+SOURCE_SHA = (ROOT/"results/M1/SHA256SUMS").read_text().split()[0]
+
+
+def run(*args, **kwargs):
+    subprocess.run(args, check=True, **kwargs)
+
+
+def sha256(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def write_env(path, extra=""):
+    text = f"# GRUB Environment Block\nNAME={NAME}\nVERSION={VERSION}\n" + extra
+    path.write_bytes(text.ljust(1024, "#").encode("ascii"))
+
+
+def configure(tree, esp):
+    # Todos os arquivos alterados pertencem à cópia temporária.
+    for path in [tree, *tree.rglob("*")]:
+        if not path.is_symlink():
+            path.chmod(path.stat().st_mode | 0o200)
+    boot = tree/"boot"
+    (boot/"2026-12-15-22-11-39-00.uuid").rename(boot/f"{UUID}.uuid")
+    (boot/"grub/grub.cfg").unlink()
+    (boot/"syslinux/boot.cat").unlink(missing_ok=True)
+    (tree/"creeper/version").write_text(VERSION+"\n")
+    write_env(tree/"creeper/grubenv")
+    write_env(boot/"grub/grubenv", f"ARCHISO_LABEL={LABEL}\nINSTALL_DIR=creeper\n"
+              f"ARCH=x86_64\nARCHISO_SEARCH_FILENAME=/boot/{UUID}.uuid\n")
+    shutil.copytree(ROOT/"versions/m1.1/efiboot/loader", tree/"loader")
+    for arch in ("x64", "IA32"):
+        path = tree/f"EFI/BOOT/BOOT{arch}.EFI"
+        with path.open("wb") as dest:
+            run("dump.erofs", "--cat", f"--path=/usr/lib/systemd/boot/efi/systemd-boot{arch.lower()}.efi",
+                tree/"creeper/x86_64/airootfs.erofs", stdout=dest)
+        if not path.read_bytes().startswith(b"MZ"):
+            raise ValueError("Aplicativo EFI ausente")
+    bios = boot/"syslinux/syslinux.cfg"
+    bios.write_text((ROOT/"archiso/syslinux/syslinux.cfg").read_text())
+    for cfg in [bios, *(tree/"loader/entries").glob("*.conf")]:
+        text = cfg.read_text().replace("%ARCH%", "x86_64").replace("%INSTALL_DIR%", "creeper")
+        cfg.write_text(text.replace("%ARCHISO_UUID%", UUID))
+    # Mesmo esquema do mkarchiso 92 com uefi.systemd-boot.
+    run("mkfs.fat", "--invariant", "-C", "-F", "32", "-n", "ARCHISO_EFI", esp, "69632")
+    run("mcopy", "-s", "-m", "-i", esp, tree/"EFI", tree/"loader", "::/")
+    run("mmd", "-i", esp, "::/creeper")
+    run("mcopy", "-s", "-m", "-i", esp, tree/"creeper/boot", "::/creeper/")
+
+
+def make_iso(tree, esp, image):
+    run("xorriso", "-no_rc", "-as", "mkisofs", "-iso-level", "3", "-full-iso9660-filenames",
+        "-joliet", "-joliet-long", "-rational-rock", "-volid", LABEL,
+        "--modification-date="+UUID.replace("-", ""), "-appid", "Creeper OS | M1.1 XFCE live",
+        "-publisher", "Creeper OS", "-eltorito-boot", "boot/syslinux/isolinux.bin",
+        "-eltorito-catalog", "boot/syslinux/boot.cat", "-no-emul-boot", "-boot-load-size", "4",
+        "-boot-info-table", "-isohybrid-mbr", tree/"boot/syslinux/isohdpfx.bin", "--mbr-force-bootable",
+        "-partition_offset", "16", "-append_partition", "2", "C12A7328-F81F-11D2-BA4B-00A0C93EC93B", esp,
+        "-isohybrid-gpt-basdat", "-eltorito-alt-boot", "-e", "--interval:appended_partition_2:all::",
+        "-no-emul-boot", "-output", image, tree)
+
+
+def main(source, dest):
+    if sha256(source) != SOURCE_SHA:
+        raise ValueError("A origem deve ser a ISO M1 íntegra")
+    dest.mkdir(parents=True, exist_ok=False)
+    with tempfile.TemporaryDirectory(dir=dest) as tmp:
+        tree = Path(tmp)/"tree"
+        esp = Path(tmp)/"esp.img"
+        run("xorriso", "-no_rc", "-osirrox", "on", "-indev", source, "-extract", "/", tree)
+        configure(tree, esp)
+        image = Path(tmp)/ISO
+        make_iso(tree, esp, image)
+        run(ROOT/"scripts/check-iso.py", image, "--milestone", "M1.1")
+        digest = sha256(image)
+        image.rename(dest/ISO)
+        (dest/"SHA256SUMS").write_text(f"{digest}  {ISO}\n")
+        print(digest, dest/ISO)
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("source", type=Path)
+    cli.add_argument("dest", type=Path)
+    args = cli.parse_args()
+    main(args.source.resolve(), args.dest.resolve())
