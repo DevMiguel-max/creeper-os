@@ -1,6 +1,6 @@
 # Creeper OS
 
-![Welcome to Creeper OS](results/M1.2/bios/desktop.png)
+![Welcome to Creeper OS](results/M1.2/bios/welcome.png)
 
 ## M1.2 · Energia e diagnóstico de inicialização
 
