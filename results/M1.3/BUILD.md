@@ -38,6 +38,8 @@ O live reaproveita o cache de bibliotecas empacotado. O serviço ainda roda se o
 
 Em QEMU, o clique no [painel](power/menu.png) abriu o diálogo. Selecionar [Reiniciar](power/restart-confirm.png) e usar Esc [cancelou a operação](power/cancel.png). Depois, o botão das [boas-vindas](power/welcome-power.png) abriu o mesmo diálogo. Ao [confirmar o reinício](power/confirm-reboot.png), o systemd [aguardou a sessão live por pelo menos 87 segundos](power/phase5.png) antes do [reset](power/events.jsonl). O [XFCE voltou](power/desktop-again.png) e o [atalho Win+X](power/win-x.png) permitiu [confirmar o desligamento](power/shutdown-confirm.png). O processo do QEMU terminou com código zero. O [log do ensaio interativo](power/serial.log) cobre dois boots interrompidos de propósito e não integra a série em repouso.
 
+Em uma segunda execução, o [teste automático](../../scripts/verify-power.py) usou apenas Win+X, sem abrir aplicativos antes. O monitor do QEMU [registrou RESET e SHUTDOWN solicitados pelo convidado](cycle/events.jsonl). O tempo observado entre o fim do envio das teclas de confirmação e o evento foi de 4,3 s ao [reiniciar](cycle/reboot-confirm.png) e 5,4 s ao [desligar](cycle/poweroff-confirm.png). A [segunda sessão](cycle/session-2.png) chegou ao XFCE antes do desligamento. Esses intervalos excluem a inicialização da sessão seguinte. A demora no primeiro ensaio foi intermitente e sua causa permanece em investigação.
+
 O aplicativo chama systemctl como usuário local, sem sudo, sem forçar encerramento e sem desabilitar as proteções de sessão. Em caso de recusa, mostra o erro e mantém a opção de cancelar.
 
 ## Construção e repetição
